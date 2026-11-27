@@ -1,1 +1,24 @@
-{  "name": "Sistem Arsip & Jadwal - Puskesmas Haur Gading",  "short_name": "Arsip PKM",  "description": "Aplikasi Penomoran Surat, Arsip Digital, dan Matriks Jadwal Kegiatan UPT Puskesmas Haur Gading",  "start_url": "./index.html",  "display": "standalone",  "background_color": "#f8f9fa",  "theme_color": "#0d6efd",  "orientation": "any",  "icons": [    {      "src": "https://cdn-icons-png.flaticon.com/512/2966/2966327.png",      "sizes": "192x192",      "type": "image/png"    },    {      "src": "https://cdn-icons-png.flaticon.com/512/2966/2966327.png",      "sizes": "512x512",      "type": "image/png"    }  ]}
+{
+  "name": "Sistem Arsip & Jadwal - Puskesmas Haur Gading",
+  "short_name": "Arsip PKM",
+  "description": "Aplikasi Penomoran Surat, Arsip Digital, dan Matriks Jadwal Kegiatan UPT Puskesmas Haur Gading",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#0d6efd",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./logo-pkm.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo-pkm.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
