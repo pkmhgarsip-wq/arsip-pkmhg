@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsip Surat & Jadwal - Puskesmas Haur Gading</title>
+
+  <!-- CSS Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  
+  <!-- JS Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- KONFIGURASI PWA UNTUK GITHUB PAGES -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0d6efd">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Arsip Puskesmas">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('PWA Service Worker Aktif:', reg.scope))
+          .catch(err => console.error('PWA SW Error:', err));
+      });
+    }
+  </script>
+
+<style>
+  body { padding-top: 70px; background-color: #f8f9fa; }
+  .card { margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); border: none; }
+  .offcanvas-end { width: 380px; }
+  .setting-box { background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #dee2e6; margin-bottom: 15px; }
+  .cursor-pointer { cursor: pointer; }
+
+  /* 1. SEMBUNYIKAN AREA CETAK SAAT DI MONITOR */
+  #areaCetakLaporan { display: none; }
+
+  /* OPTIMASI TAMPILAN MOBILE (HP) */
+  @media (max-width: 768px) {
+    body { padding-top: 190px !important; }
+    .navbar .btn { padding: 0.25rem 0.4rem; font-size: 0.7rem; margin-bottom: 3px; }
+    .navbar-brand { font-size: 0.95rem; margin-bottom: 6px; }
+    .card { padding: 1rem !important; }
+    .card .row .col-md-3, .card .row .col-md-5 { margin-top: 8px; }
+    .table-responsive { font-size: 0.8rem; }
+    .table th, .table td { white-space: nowrap; }
+    .offcanvas-end { width: 100% !important; }
+  }
+
+  /* 2. ATURAN KHUSUS SAAT CETAK / PRINT PDF */
+  @media print {
+    body > * { display: none !important; }
+    body > #areaCetakLaporan {
+      display: block !important;
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .print-header { display: block !important; margin-bottom: 15px !important; }
+    .print-header img { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .print-header hr { border: 2px solid #000 !important; opacity: 1 !important; }
+    #areaCetakLaporan table { width: 100% !important; border-collapse: collapse !important; }
+    #areaCetakLaporan th, #areaCetakLaporan td { border: 1px solid #000 !important; padding: 6px !important; color: #000 !important; }
+  }
+
+  .print-header { display: none; }
+</style>
+</head>
+<body>
+
+<!-- DATALIST KODE KLASIFIKASI -->
+<datalist id="listKodeKlasifikasi"></datalist>
+
+<!-- NAVBAR ATAS DENGAN LOGO PUSKESMAS HAUR GADING -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
+      <img src="https://lh3.googleusercontent.com/d/1YaGmoU50rGCeSWXWtmb3ESoNoEcY83FQ" alt="Logo" width="35" height="35" class="d-inline-block align-text-top me-2 rounded-circle bg-white p-1">
+      Arsip Surat Puskesmas Haur Gading
+    </a>
+    <div>
+      <button class="btn btn-outline-light me-1" onclick="showTab('masuk')"><i class="bi bi-inbox-fill"></i> Surat Masuk</button>
+      <button class="btn btn-outline-light me-1" onclick="showTab('keluar')"><i class="bi bi-send-fill"></i> Surat Keluar</button>
+      <button class="btn btn-outline-light me-1" onclick="showTab('kir')"><i class="bi bi-heart-pulse-fill"></i> Surat KIR</button>
+      <button class="btn btn-outline-light me-1" onclick="showTab('tugas')"><i class="bi bi-briefcase-fill"></i> Surat Tugas</button>
+      <button class="btn btn-outline-light me-1" onclick="showTab('dokumenLain')"><i class="bi bi-folder-fill"></i> Dokumen Lain</button>
+      <button class="btn btn-outline-light me-1" onclick="showTab('jadwal')"><i class="bi bi-calendar3"></i> Jadwal Kegiatan</button>
+      <button class="btn btn-outline-light me-1" onclick="showTab('klasifikasi')"><i class="bi bi-diagram-3-fill"></i> Klasifikasi Arsip</button>
+      <button class="btn btn-info text-white me-2" onclick="openModalCetak()"><i class="bi bi-printer-fill"></i> Cetak Laporan</button>
+      <button class="btn btn-warning" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarPengaturan" onclick="loadPengaturan()"><i class="bi bi-gear-fill"></i></button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4">
+
+  <!-- AREA KHUSUS YANG AKAN DITAMPILKAN SAAT PRINT/PDF -->
+  <div id="areaCetakLaporan">
+    <div class="print-header">
+      <div class="d-flex align-items-center justify-content-center mb-2">
+        <img src="https://lh3.googleusercontent.com/d/1YaGmoU50rGCeSWXWtmb3ESoNoEcY83FQ" width="70" height="70" class="me-3">
+        <div class="text-center">
+          <h4 class="fw-bold mb-0 text-uppercase" style="font-size: 16pt;">PEMERINTAH KABUPATEN HULU SUNGAI UTARA</h4>
+          <h3 class="fw-bold mb-0 text-uppercase" style="font-size: 18pt;">PUSKESMAS HAUR GADING</h3>
+          <p class="mb-0 small">Desa Palimbang Sari, Kec. Haur Gading, Kabupaten Hulu Sungai Utara</p>
+        </div>
+      </div>
+      <hr style="border: 2px solid #000; opacity: 1; margin-top: 5px; margin-bottom: 15px;">
+      <h4 id="printTitle" class="fw-bold text-uppercase text-center" style="font-size: 14pt;">LAPORAN SURAT</h4>
+      <p id="printSubtitle" class="text-center mb-3 fw-bold"></p>
+    </div>
+    <div id="tabelHasilCetak"></div>
+  </div>
+
+  <!-- TAMPILAN SURAT MASUK -->
+  <div id="sec-masuk">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-3"><h4 class="fw-bold text-primary mb-0"><i class="bi bi-inbox"></i> Surat Masuk</h4></div>
+        <div class="col-6 col-md-2">
+          <select id="filterBulanMasuk" class="form-select form-select-sm" onchange="filterTabelMasuk()">
+            <option value="">-- Semua Bulan --</option>
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <input type="number" id="filterTahunMasuk" class="form-control form-control-sm" value="2026" onchange="filterTabelMasuk()">
+        </div>
+        <div class="col-12 col-md-3">
+          <input type="text" id="searchMasuk" class="form-control form-control-sm" placeholder="Cari..." onkeyup="filterTabelMasuk()">
+        </div>
+        <div class="col-12 col-md-2 text-end">
+          <button class="btn btn-primary btn-sm w-100" onclick="openModalTambahMasuk()"><i class="bi bi-plus-lg"></i> Tambah</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead class="table-dark">
+            <tr><th>No. Agenda</th><th>No. Surat Pengirim</th><th>Tgl Surat</th><th>Tgl Diterima</th><th>Pengirim</th><th>Perihal</th><th class="no-print">File</th><th class="no-print">Aksi</th></tr>
+          </thead>
+          <tbody id="tb-masuk"><tr><td colspan="8" class="text-center">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN SURAT KELUAR -->
+  <div id="sec-keluar" style="display: none;">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-3"><h4 class="fw-bold text-success mb-0"><i class="bi bi-send"></i> Surat Keluar</h4></div>
+        <div class="col-6 col-md-2">
+          <select id="filterBulanKeluar" class="form-select form-select-sm" onchange="filterTabelKeluar()">
+            <option value="">-- Semua Bulan --</option>
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <input type="number" id="filterTahunKeluar" class="form-control form-control-sm" value="2026" onchange="filterTabelKeluar()">
+        </div>
+        <div class="col-12 col-md-3">
+          <input type="text" id="searchKeluar" class="form-control form-control-sm" placeholder="Cari..." onkeyup="filterTabelKeluar()">
+        </div>
+        <div class="col-12 col-md-2 text-end">
+          <button class="btn btn-success btn-sm w-100" onclick="openModalTambahKeluar()"><i class="bi bi-plus-lg"></i> Tambah</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead class="table-dark">
+            <tr><th>No. Surat</th><th>Tgl Surat</th><th>Tujuan</th><th>Perihal</th><th class="no-print">File</th><th class="no-print">Aksi</th></tr>
+          </thead>
+          <tbody id="tb-keluar"><tr><td colspan="6" class="text-center">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN SURAT KIR -->
+  <div id="sec-kir" style="display: none;">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-3"><h4 class="fw-bold text-danger mb-0"><i class="bi bi-heart-pulse"></i> Surat KIR</h4></div>
+        <div class="col-6 col-md-2">
+          <select id="filterBulanKIR" class="form-select form-select-sm" onchange="filterTabelKIR()">
+            <option value="">-- Semua Bulan --</option>
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <input type="number" id="filterTahunKIR" class="form-control form-control-sm" value="2026" onchange="filterTabelKIR()">
+        </div>
+        <div class="col-12 col-md-3">
+          <input type="text" id="searchKIR" class="form-control form-control-sm" placeholder="Cari..." onkeyup="filterTabelKIR()">
+        </div>
+        <div class="col-12 col-md-2 text-end">
+          <button class="btn btn-danger btn-sm w-100" onclick="openModalTambahKIR()"><i class="bi bi-plus-lg"></i> Tambah</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead class="table-dark">
+            <tr><th>No. Agenda</th><th>No. Surat</th><th>Nama</th><th>Tgl Lahir</th><th>Alamat</th><th>Tgl Surat</th><th>Keperluan</th><th class="no-print">Aksi</th></tr>
+          </thead>
+          <tbody id="tb-kir"><tr><td colspan="8" class="text-center">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN SURAT TUGAS -->
+  <div id="sec-tugas" style="display: none;">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-3"><h4 class="fw-bold text-warning mb-0"><i class="bi bi-briefcase"></i> Surat Tugas</h4></div>
+        <div class="col-6 col-md-2">
+          <select id="filterBulanTugas" class="form-select form-select-sm" onchange="filterTabelTugas()">
+            <option value="">-- Semua Bulan --</option>
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <input type="number" id="filterTahunTugas" class="form-control form-control-sm" value="2026" onchange="filterTabelTugas()">
+        </div>
+        <div class="col-12 col-md-3">
+          <input type="text" id="searchTugas" class="form-control form-control-sm" placeholder="Cari..." onkeyup="filterTabelTugas()">
+        </div>
+        <div class="col-12 col-md-2 text-end">
+          <button class="btn btn-warning btn-sm w-100 text-dark fw-bold" onclick="openModalTambahTugas()"><i class="bi bi-plus-lg"></i> Tambah</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>No. Surat</th><th>Tgl Surat</th><th>Tgl Kegiatan</th><th>Nama Pegawai / Petugas</th><th>Tujuan</th><th>Perihal / Maksud</th><th>No. SPD</th><th class="no-print">File</th><th class="no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tb-tugas"><tr><td colspan="9" class="text-center">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN DOKUMEN LAIN BERBENTUK FOLDER -->
+  <div id="sec-dokumenLain" style="display: none;">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-4">
+          <h4 class="fw-bold text-secondary mb-0"><i class="bi bi-folder-fill text-warning"></i> Arsip Dokumen Lain</h4>
+        </div>
+        <div class="col-12 col-md-5">
+          <input type="text" id="searchDokumenLain" class="form-control" placeholder="Cari Dokumen..." onkeyup="filterTabelDokumenLain()">
+        </div>
+        <div class="col-12 col-md-3 text-end">
+          <button class="btn btn-secondary w-100" onclick="openModalTambahDokumenLain()"><i class="bi bi-plus-lg"></i> Tambah Dokumen</button>
+        </div>
+      </div>
+
+      <!-- 1. TAMPILAN GRID FOLDER KATEGORI -->
+      <div id="viewFolderGrid" class="row g-3 my-2">
+        <div class="col-6 col-md-3">
+          <div class="card h-100 border text-center p-3 shadow-sm cursor-pointer" onclick="bukaFolder('REKAPITULASI')">
+            <i class="bi bi-folder-fill text-warning display-4"></i>
+            <h6 class="fw-bold mt-2 mb-0">REKAPITULASI</h6>
+            <small class="text-muted" id="count-SOP">0 Dokumen</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card h-100 border text-center p-3 shadow-sm cursor-pointer" onclick="bukaFolder('Surat Keputusan (SK)')">
+            <i class="bi bi-folder-fill text-warning display-4"></i>
+            <h6 class="fw-bold mt-2 mb-0">Surat Keputusan (SK)</h6>
+            <small class="text-muted" id="count-SK">0 Dokumen</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card h-100 border text-center p-3 shadow-sm cursor-pointer" onclick="bukaFolder('Laporan')">
+            <i class="bi bi-folder-fill text-warning display-4"></i>
+            <h6 class="fw-bold mt-2 mb-0">Laporan</h6>
+            <small class="text-muted" id="count-Laporan">0 Dokumen</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card h-100 border text-center p-3 shadow-sm cursor-pointer" onclick="bukaFolder('Lainnya')">
+            <i class="bi bi-folder-fill text-warning display-4"></i>
+            <h6 class="fw-bold mt-2 mb-0">Dokumen Lainnya</h6>
+            <small class="text-muted" id="count-Lainnya">0 Dokumen</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TAMPILAN TABEL DOKUMEN -->
+      <div id="viewDokumenTable" style="display: none;">
+        <div class="d-flex align-items-center mb-3">
+          <button class="btn btn-sm btn-outline-secondary me-2" onclick="tutupFolder()"><i class="bi bi-arrow-left"></i> Kembali ke Folder</button>
+          <h5 class="fw-bold text-primary mb-0" id="judulFolderAktif">Folder: -</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>No. Agenda</th>
+                <th>Kategori</th>
+                <th>Nama Dokumen</th>
+                <th>Tgl Dokumen</th>
+                <th>Keterangan / Perihal</th>
+                <th class="no-print">File</th>
+                <th class="no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tb-dokumenLain"><tr><td colspan="7" class="text-center">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN MATRIKS JADWAL KEGIATAN -->
+  <div id="sec-jadwal" style="display: none;">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-4">
+          <h4 class="fw-bold text-dark mb-0"><i class="bi bi-calendar3-range text-danger"></i> Matriks Jadwal Kegiatan</h4>
+        </div>
+        <div class="col-6 col-md-3">
+          <select id="jadwal_bulan" class="form-select form-select-sm" onchange="loadMatriksJadwal()">
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <input type="number" id="jadwal_tahun" class="form-control form-control-sm" value="2026" onchange="loadMatriksJadwal()">
+        </div>
+        <div class="col-12 col-md-3 text-end">
+          <small class="text-muted d-block">*Klik pada kotak tanggal untuk mengisi/mengedit kegiatan</small>
+        </div>
+      </div>
+
+      <div class="table-responsive" style="max-height: 70vh;">
+        <table class="table table-bordered table-hover align-middle text-center" style="font-size: 0.85rem;" id="tabelMatriksJadwal">
+          <thead class="table-dark sticky-top">
+            <tr id="headerMatriksTgl">
+              <th style="min-width: 180px; text-align: left;">Nama Pegawai</th>
+            </tr>
+          </thead>
+          <tbody id="bodyMatriksJadwal">
+            <tr><td colspan="32" class="text-center py-4">Memuat Matriks...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN KLASIFIKASI ARSIP -->
+  <div id="sec-klasifikasi" style="display: none;">
+    <div class="card p-4">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-12 col-md-5">
+          <h4 class="fw-bold text-dark mb-0"><i class="bi bi-diagram-3 text-primary"></i> Bagan Klasifikasi Arsip</h4>
+        </div>
+        <div class="col-12 col-md-7">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchKlasifikasiBagan" class="form-control" placeholder="Cari Kode atau Nama Klasifikasi..." onkeyup="cariKlasifikasiBagan()">
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 bg-light p-3 rounded">
+        <div id="baganKlasifikasiContainer">
+          <div class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat Bagan Klasifikasi...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL INPUT / EDIT JADWAL KEGIATAN -->
+<div class="modal fade no-print" id="modalInputJadwal" tabindex="-1">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white py-2">
+        <h6 class="modal-title fw-bold" id="titleModalJadwal">Isi / Edit Kegiatan</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="mj_rowIndex">
+        <input type="hidden" id="mj_tgl">
+        <input type="hidden" id="mj_nama">
+
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label mb-0 small text-muted">Tanggal Utama:</label>
+            <div id="lbl_mj_tgl" class="fw-bold text-danger fs-6"></div>
+          </div>
+          <div class="col-6">
+            <label class="form-label mb-0 small text-muted">Pegawai Utama:</label>
+            <div id="lbl_mj_nama" class="fw-bold text-primary fs-6"></div>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-7">
+            <label class="form-label mb-1 fw-bold">Kode Kegiatan</label>
+            <input type="text" id="mj_kode" class="form-control form-control-sm" placeholder="Isi Kode Kegiatan" required>
+          </div>
+          <div class="col-5">
+            <label class="form-label mb-1 fw-bold">Warna Label</label>
+            <select id="mj_warna" class="form-select form-select-sm">
+              <option value="#d1e7dd" style="background-color: #d1e7dd; color: #0f5132;">🟢 Hijau (1)</option>
+              <option value="#cff4fc" style="background-color: #cff4fc; color: #055160;">🔵 Biru (2)</option>
+              <option value="#fff3cd" style="background-color: #fff3cd; color: #664d03;">🟡 Kuning (3)</option>
+              <option value="#f8d7da" style="background-color: #f8d7da; color: #842029;">🔴 Merah (4)</option>
+              <option value="#e2d9f3" style="background-color: #e2d9f3; color: #410e93;">🟣 Ungu (5)</option>
+              <option value="#e2e3e5" style="background-color: #e2e3e5; color: #41464b;">⚪ Abu-Abu (6)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label mb-1">Lokasi / Desa</label>
+          <input type="text" id="mj_lokasi" class="form-control form-control-sm" placeholder="Contoh: Desa Haur Gading">
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label mb-1">Keterangan</label>
+          <input type="text" id="mj_ket" class="form-control form-control-sm">
+        </div>
+
+        <hr class="my-2">
+
+        <div class="mb-2">
+          <button class="btn btn-sm btn-outline-secondary w-100 text-start d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCopyTgl">
+            <span><i class="bi bi-calendar-plus me-1"></i> <b>Copy ke Tanggal Lain (Bulan Ini)</b></span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="collapse mt-1" id="collapseCopyTgl">
+            <div id="containerCopyTanggal" class="border rounded p-2 bg-light" style="max-height: 100px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <div class="mb-1">
+          <button class="btn btn-sm btn-outline-secondary w-100 text-start d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCopyPegawai">
+            <span><i class="bi bi-people me-1"></i> <b>Copy ke Pegawai Lain</b></span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="collapse mt-1" id="collapseCopyPegawai">
+            <div class="d-flex justify-content-end mb-1">
+              <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none" onclick="toggleSelectAllPegawaiMatriks()">Pilih Semua / Batal</button>
+            </div>
+            <div id="containerCopyPegawai" class="border rounded p-2 bg-light" style="max-height: 110px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-sm btn-outline-danger me-auto" onclick="hapusJadwalAktif()">Hapus</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="simpanJadwalAktif()"><i class="bi bi-check-circle me-1"></i> Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR PENGATURAN -->
+<div class="offcanvas offcanvas-end no-print" tabindex="-1" id="sidebarPengaturan">
+  <div class="offcanvas-header bg-primary text-white">
+    <h5 class="offcanvas-title"><i class="bi bi-sliders"></i> Pengaturan Penomoran</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form id="formPengaturan" onsubmit="submitPengaturan(event)">
+      <div class="setting-box">
+        <h6 class="fw-bold text-primary mb-2">Penyesuaian Urutan Awal</h6>
+        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat Masuk</label><input type="number" id="cfg_NO_URUT_MASUK" class="form-control form-control-sm" required></div>
+        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat Keluar</label><input type="number" id="cfg_NO_URUT_KELUAR" class="form-control form-control-sm" required></div>
+        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat KIR</label><input type="number" id="cfg_NO_URUT_KIR" class="form-control form-control-sm" required></div>
+        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat Tugas</label><input type="number" id="cfg_NO_URUT_TUGAS" class="form-control form-control-sm" required></div>
+      </div>
+      <div class="setting-box">
+        <h6 class="fw-bold text-primary mb-2">Kode Instansi</h6>
+        <div class="mb-2"><label class="form-label small">Kode Puskesmas / Instansi</label><input type="text" id="cfg_KODE_PUSKESMAS" class="form-control form-control-sm" required></div>
+        <div class="mb-2"><label class="form-label small">Kode Default Surat Masuk</label><input type="text" id="cfg_KODE_SURAT_MASUK" class="form-control form-control-sm" required></div>
+        <div class="mb-2"><label class="form-label small">Kode Default Surat Keluar</label><input type="text" id="cfg_KODE_SURAT_KELUAR" class="form-control form-control-sm" required></div>
+      </div>
+      <div class="setting-box">
+        <h6 class="fw-bold text-primary mb-2">Format Template Nomor</h6>
+        <div class="mb-2"><label class="form-label small">Format Penomoran General</label><input type="text" id="cfg_FORMAT_SURAT" class="form-control form-control-sm" required></div>
+      </div>
+      <button type="submit" id="btnSaveConfig" class="btn btn-primary w-100"><i class="bi bi-save"></i> Simpan Pengaturan</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL SURAT MASUK -->
+<div class="modal fade no-print" id="modalMasuk" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formMasuk" onsubmit="submitFormMasuk(event)">
+        <input type="hidden" id="m_rowIndex" name="rowIndex"><input type="hidden" id="m_existingLink" name="existingLink">
+        <div class="modal-header bg-primary text-white"><h5 class="modal-title" id="m_title">Form Surat Masuk</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label">No. Agenda</label><input type="text" id="m_noAgenda" name="noAgenda" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Nomor Surat Pengirim</label><input type="text" id="m_noSurat" name="noSurat" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Surat</label><input type="date" id="m_tglSurat" name="tglSurat" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Diterima</label><input type="date" id="m_tglDiterima" name="tglDiterima" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Pengirim</label><input type="text" id="m_pengirim" name="pengirim" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Perihal</label><textarea id="m_perihal" name="perihal" class="form-control" required></textarea></div>
+          <div class="mb-2"><label class="form-label">Upload File</label><input type="file" id="m_fileInput" class="form-control" accept="application/pdf,image/*"><small id="m_fileInfo" class="text-muted"></small></div>
+        </div>
+        <div class="modal-footer"><button type="submit" id="btnSaveMasuk" class="btn btn-primary">Simpan Surat</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SURAT KELUAR -->
+<div class="modal fade no-print" id="modalKeluar" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formKeluar" onsubmit="submitFormKeluar(event)">
+        <input type="hidden" id="k_rowIndex" name="rowIndex">
+        <input type="hidden" id="k_existingLink" name="existingLink">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="k_title">Form Surat Keluar</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 p-2 bg-light border rounded position-relative">
+            <label class="form-label fw-bold text-success"><i class="bi bi-search"></i> Pilih Kode Klasifikasi</label>
+            <input type="text" id="k_pilihKode" class="form-control" placeholder="Ketik kode atau nama..." autocomplete="off" oninput="filterKodeKlasifikasiModal(this.value)" onfocus="filterKodeKlasifikasiModal(this.value)">
+            <ul id="dropdownModalKlasifikasi" class="dropdown-menu w-100 shadow-lg mt-1 bg-white" style="max-height: 200px; overflow-y: auto; display: none; position: absolute; z-index: 9999; left: 0; top: 100%;"></ul>
+          </div>
+          <div class="mb-2"><label class="form-label fw-bold">No. Surat Puskesmas</label><input type="text" id="k_noSurat" name="noSurat" class="form-control bg-warning-subtle fw-bold" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Surat</label><input type="date" id="k_tglSurat" name="tglSurat" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Tujuan</label><input type="text" id="k_tujuan" name="tujuan" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Perihal</label><textarea id="k_perihal" name="perihal" class="form-control" required></textarea></div>
+          <div class="mb-2"><label class="form-label">Upload File</label><input type="file" id="k_fileInput" class="form-control" accept="application/pdf,image/*"><small id="k_fileInfo" class="text-muted"></small></div>
+        </div>
+        <div class="modal-footer"><button type="submit" id="btnSaveKeluar" class="btn btn-success">Simpan Surat</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SURAT KIR -->
+<div class="modal fade no-print" id="modalKIR" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formKIR" onsubmit="submitFormKIR(event)">
+        <input type="hidden" id="kir_rowIndex" name="rowIndex">
+        <div class="modal-header bg-danger text-white"><h5 class="modal-title" id="kir_title">Form Surat KIR Sehat</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label">No. Agenda (Otomatis)</label><input type="text" id="kir_noAgenda" name="noAgenda" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label fw-bold text-danger">No. Surat KIR (Otomatis Kode 400.7.22.1)</label><input type="text" id="kir_noSurat" name="noSurat" class="form-control bg-warning-subtle fw-bold" required></div>
+          <div class="mb-2"><label class="form-label">Nama Lengkap</label><input type="text" id="kir_nama" name="nama" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Lahir (Format Teks misal: 12 Mei 1995)</label><input type="text" id="kir_tglLahir" name="tglLahir" class="form-control" placeholder="Contoh: 15 Agustus 1998" required></div>
+          <div class="mb-2"><label class="form-label">Alamat</label><textarea id="kir_alamat" name="alamat" class="form-control" required></textarea></div>
+          <div class="mb-2"><label class="form-label">Tanggal Surat</label><input type="date" id="kir_tglSurat" name="tglSurat" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Keperluan</label><input type="text" id="kir_keperluan" name="keperluan" class="form-control" placeholder="Contoh: Persyaratan Melamar Kerja" required></div>
+        </div>
+        <div class="modal-footer"><button type="submit" id="btnSaveKIR" class="btn btn-danger">Simpan Surat KIR</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SURAT TUGAS -->
+<div class="modal fade no-print" id="modalTugas" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formTugas" onsubmit="submitFormTugas(event)">
+        <input type="hidden" id="tug_existingLink" name="existingLink">
+        <input type="hidden" id="tug_rowIndex" name="rowIndex">
+        <div class="modal-header bg-warning text-dark"><h5 class="modal-title fw-bold" id="tug_title">Form Surat Tugas</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label fw-bold">No. Surat Tugas (Otomatis)</label><input type="text" id="tug_noSurat" name="noSurat" class="form-control bg-warning-subtle fw-bold" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Surat Buat</label><input type="date" id="tug_tglSurat" name="tglSurat" class="form-control" required></div>
+          <div class="mb-2 p-2 bg-light border rounded">
+            <label class="form-label fw-bold text-primary mb-1">Tanggal Kegiatan / Pelaksanaan</label>
+            <div class="row g-2">
+              <div class="col-6"><small class="text-muted d-block">Tgl Mulai</small><input type="date" id="tug_tglMulai" name="tglMulai" class="form-control" required></div>
+              <div class="col-6"><small class="text-muted d-block">Tgl Selesai (Opsional)</small><input type="date" id="tug_tglSelesai" name="tglSelesai" class="form-control"></div>
+            </div>
+          </div>
+          <div class="mb-2"><label class="form-label">Nama Pegawai / Petugas</label><input type="text" id="tug_namaPegawai" name="namaPegawai" class="form-control" placeholder="Pisahkan dengan koma jika > 1 orang" required></div>
+          <div class="mb-3 p-2 bg-light border rounded">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="tug_pakaiSPD" name="pakaiSPD">
+              <label class="form-check-label fw-bold text-success" for="tug_pakaiSPD"><i class="bi bi-card-heading"></i> Gunakan / Terbitkan Nomor SPD</label>
+            </div>
+          </div>
+          <div class="mb-2"><label class="form-label">Tujuan Tugas</label><input type="text" id="tug_tujuan" name="tujuan" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Perihal / Maksud Tugas</label><textarea id="tug_perihal" name="perihal" class="form-control" required></textarea></div>
+          <div class="mb-2"><label class="form-label">Upload File Surat Tugas</label><input type="file" id="tug_fileInput" class="form-control" accept="application/pdf,image/*"><small id="tug_fileInfo" class="text-muted"></small></div>
+        </div>
+        <div class="modal-footer"><button type="submit" id="btnSaveTugas" class="btn btn-warning fw-bold text-dark">Simpan Surat Tugas</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CETAK LAPORAN -->
+<div class="modal fade no-print" id="modalCetak" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white"><h5 class="modal-title"><i class="bi bi-printer"></i> Cetak Laporan Bulanan</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Jenis Laporan</label>
+          <select id="cetakJenisSurat" class="form-select">
+            <option value="masuk">Laporan Surat Masuk</option>
+            <option value="keluar">Laporan Surat Keluar</option>
+            <option value="kir">Laporan Surat KIR</option>
+            <option value="tugas">Laporan Surat Tugas</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label fw-bold">Bulan</label>
+            <select id="cetakBulan" class="form-select">
+              <option value="">-- Semua Bulan --</option>
+              <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+              <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+              <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label fw-bold">Tahun</label>
+            <input type="number" id="cetakTahun" class="form-control" value="2026">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="prosesCetakLaporan()"><i class="bi bi-printer-fill"></i> Cetak Sekarang</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DOKUMEN LAIN -->
+<div class="modal fade no-print" id="modalDokumenLain" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formDokumenLain" onsubmit="submitFormDokumenLain(event)">
+        <input type="hidden" id="dl_rowIndex" name="rowIndex">
+        <input type="hidden" id="dl_existingLink" name="existingLink">
+        <div class="modal-header bg-secondary text-white">
+          <h5 class="modal-title" id="dl_title">Form Dokumen Lain</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label">No. Agenda</label><input type="text" id="dl_noAgenda" name="noAgenda" class="form-control" placeholder="Contoh: DOC/001/2026" required></div>
+          <div class="mb-2">
+            <label class="form-label fw-bold">Kategori Dokumen</label>
+            <select id="dl_kategori" name="kategori" class="form-select" required>
+              <option value="REKAPITULASI">REKAPITULASI</option>
+              <option value="Surat Keputusan (SK)">Surat Keputusan (SK)</option>
+              <option value="Laporan">Laporan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="mb-2"><label class="form-label">Nama / Jenis Dokumen</label><input type="text" id="dl_namaDokumen" name="namaDokumen" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Dokumen</label><input type="date" id="dl_tglDokumen" name="tglDokumen" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label">Keterangan / Perihal</label><textarea id="dl_keterangan" name="keterangan" class="form-control" required></textarea></div>
+          <div class="mb-2"><label class="form-label">Upload File</label><input type="file" id="dl_fileInput" class="form-control" accept="application/pdf,image/*"><small id="dl_fileInfo" class="text-muted"></small></div>
+        </div>
+        <div class="modal-footer"><button type="submit" id="btnSaveDokumenLain" class="btn btn-secondary">Simpan Dokumen</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 9999;">
+  <div id="liveToast" class="toast align-items-center text-white bg-success border-0 shadow" role="alert"><div class="d-flex"><div class="toast-body fs-6" id="toastMessage"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. KONFIGURASI URL BACKEND APPS SCRIPT ANDA
+  // =========================================================================
+  const API_URL = "https://script.google.com/macros/s/AKfycbz1BZIcJNi1-iUv_ChgUODHYjfv77OodaDAK7WShVvpsei1Zj_M4wn2esO_nXVtAsjr/exec";
+
+  // Helper Komunikasi API (GET & POST)
+  async function apiGet(params) {
+    const url = new URL(API_URL);
+    Object.keys(params).forEach(k => {
+      if (params[k] !== undefined && params[k] !== null) {
+        url.searchParams.append(k, params[k]);
+      }
+    });
+    const res = await fetch(url);
+    return await res.json();
+  }
+
+  async function apiPost(action, data, fileObj = null) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, data, fileObj })
+    });
+    return await res.json();
+  }
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({
+        bytes: reader.result.split(',')[1],
+        mimeType: file.type,
+        name: file.name
+      });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // =========================================================================
+  // 2. INISIALISASI MODAL & VARIABEL GLOBAL
+  // =========================================================================
+  var modalMasukObj = new bootstrap.Modal(document.getElementById('modalMasuk'));
+  var modalKeluarObj = new bootstrap.Modal(document.getElementById('modalKeluar'));
+  var modalKIRObj = new bootstrap.Modal(document.getElementById('modalKIR'));
+  var modalTugasObj = new bootstrap.Modal(document.getElementById('modalTugas'));
+  var modalDokumenLainObj = new bootstrap.Modal(document.getElementById('modalDokumenLain'));
+  var modalCetakObj = new bootstrap.Modal(document.getElementById('modalCetak'));
+  var modalInputJadwalObj = new bootstrap.Modal(document.getElementById('modalInputJadwal'));
+
+  var folderAktif = "";
+  var dataSuratMasuk = [], dataSuratKeluar = [], dataSuratKIR = [], dataSuratTugas = [], dataDokumenLain = [];
+  var masterKlasifikasi = [];
+  var masterBaganKlasifikasi = [];
+  var dataJadwalBulanIni = [];
+  var daftarPegawaiMatriks = [];
+
+  // =========================================================================
+  // 3. LOAD AWAL SAAT HALAMAN DIBUKA
+  // =========================================================================
+  window.addEventListener('DOMContentLoaded', function() {
+    let now = new Date();
+    let currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+    let currentYear = now.getFullYear();
+
+    ['Masuk', 'Keluar', 'KIR', 'Tugas'].forEach(t => {
+      let elBln = document.getElementById('filterBulan' + t);
+      let elThn = document.getElementById('filterTahun' + t);
+      if (elBln) elBln.value = currentMonth;
+      if (elThn) elThn.value = currentYear;
+    });
+
+    initDefaultBulanTahunJadwal();
+    loadInitMasterData();
+    loadSuratMasuk();
+    loadSuratKeluar();
+    loadSuratKIR();
+    loadSuratTugas();
+    loadDokumenLain();
+
+    if (window.innerWidth <= 768) {
+      let nav = document.querySelector('.navbar');
+      if (nav) nav.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  async function loadInitMasterData() {
+    try {
+      const res = await apiGet({ action: 'getInitData' });
+      if (res.status === 'success') {
+        masterKlasifikasi = (res.klasifikasi || []).map(item => {
+          if (Array.isArray(item)) {
+            return { kode: String(item[0] || '').trim(), nama: String(item[1] || '').trim() };
+          }
+          return { kode: String(item.kode || '').trim(), nama: String(item.nama || item.ket || '').trim() };
+        }).filter(item => item.kode || item.nama);
+
+        masterBaganKlasifikasi = masterKlasifikasi;
+
+        let datalist = document.getElementById('listKodeKlasifikasi');
+        if (datalist) {
+          datalist.innerHTML = masterKlasifikasi.map(i => `<option value="${i.kode} - ${i.nama}">${i.kode} - ${i.nama}</option>`).join('');
+        }
+
+        daftarPegawaiMatriks = res.pegawai || [];
+        if (res.pengaturan) applyPengaturanForm(res.pengaturan);
+      }
+    } catch (err) {
+      console.error("Gagal memuat master data:", err);
+    }
+  }
+
+  function tampilkanNotifikasi(pesan, tipe = 'success') {
+    let toastEl = document.getElementById('liveToast');
+    document.getElementById('toastMessage').innerText = pesan;
+    toastEl.className = `toast align-items-center text-white border-0 shadow bg-${tipe}`;
+    new bootstrap.Toast(toastEl, { delay: 3000 }).show();
+  }
+
+  function showTab(tab) {
+    const tabs = ['masuk', 'keluar', 'kir', 'tugas', 'dokumenLain', 'klasifikasi', 'jadwal'];
+    tabs.forEach(t => {
+      let el = document.getElementById('sec-' + t);
+      if (el) el.style.display = (tab === t) ? 'block' : 'none';
+    });
+
+    if (tab === 'klasifikasi') {
+      if (masterBaganKlasifikasi.length === 0) loadBaganKlasifikasi();
+      else renderBaganKlasifikasi(masterBaganKlasifikasi);
+    } else if (tab === 'jadwal') {
+      initDefaultBulanTahunJadwal();
+      loadMatriksJadwal();
+    }
+  }
+
+  // =========================================================================
+  // 4. FILTER & RENDER TABEL SURAT
+  // =========================================================================
+  function matchBulanTahun(dateStr, blnTarget, thnTarget) {
+    if (!blnTarget && !thnTarget) return true;
+    if (!dateStr) return false;
+    let formatted = formatDateForInput(dateStr);
+    let parts = formatted.split('-');
+    if (parts.length === 3) {
+      let matchBln = (!blnTarget || parts[1] === blnTarget);
+      let matchThn = (!thnTarget || parts[0] === String(thnTarget));
+      return matchBln && matchThn;
+    }
+    return true;
+  }
+
+  function filterTabelMasuk() {
+    let k = (document.getElementById('searchMasuk')?.value || '').toLowerCase();
+    let b = document.getElementById('filterBulanMasuk')?.value || '';
+    let t = document.getElementById('filterTahunMasuk')?.value || '';
+    renderTabelMasuk(dataSuratMasuk.filter(i => {
+      let matchText = i.data[0].toLowerCase().includes(k) || i.data[1].toLowerCase().includes(k) || i.data[4].toLowerCase().includes(k) || i.data[5].toLowerCase().includes(k);
+      return matchText && matchBulanTahun(i.data[2], b, t);
+    }));
+  }
+
+  function filterTabelKeluar() {
+    let k = (document.getElementById('searchKeluar')?.value || '').toLowerCase();
+    let b = document.getElementById('filterBulanKeluar')?.value || '';
+    let t = document.getElementById('filterTahunKeluar')?.value || '';
+    renderTabelKeluar(dataSuratKeluar.filter(i => {
+      let matchText = i.data[0].toLowerCase().includes(k) || i.data[2].toLowerCase().includes(k) || i.data[3].toLowerCase().includes(k);
+      return matchText && matchBulanTahun(i.data[1], b, t);
+    }));
+  }
+
+  function filterTabelKIR() {
+    let k = (document.getElementById('searchKIR')?.value || '').toLowerCase();
+    let b = document.getElementById('filterBulanKIR')?.value || '';
+    let t = document.getElementById('filterTahunKIR')?.value || '';
+    renderTabelKIR(dataSuratKIR.filter(i => {
+      let matchText = i.data[0].toLowerCase().includes(k) || i.data[1].toLowerCase().includes(k) || i.data[2].toLowerCase().includes(k) || i.data[4].toLowerCase().includes(k);
+      return matchText && matchBulanTahun(i.data[5], b, t);
+    }));
+  }
+
+  function filterTabelTugas() {
+    let k = (document.getElementById('searchTugas')?.value || '').toLowerCase();
+    let b = document.getElementById('filterBulanTugas')?.value || '';
+    let t = document.getElementById('filterTahunTugas')?.value || '';
+    renderTabelTugas(dataSuratTugas.filter(i => {
+      let matchText = i.data[0].toLowerCase().includes(k) || i.data[2].toLowerCase().includes(k) || i.data[3].toLowerCase().includes(k) || i.data[4].toLowerCase().includes(k);
+      return matchText && matchBulanTahun(i.data[1], b, t);
+    }));
+  }
+
+  function renderTabelMasuk(arr) {
+    if (!arr || arr.length === 0) { document.getElementById('tb-masuk').innerHTML = '<tr><td colspan="8" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
+    document.getElementById('tb-masuk').innerHTML = arr.map(i => {
+      let link = i.data[6] ? `<a href="${i.data[6]}" target="_blank" class="btn btn-sm btn-outline-primary no-print">Lihat File</a>` : '<span class="badge bg-secondary no-print">Tanpa File</span>';
+      return `<tr><td><b>${i.data[0]}</b></td><td>${i.data[1]}</td><td>${i.data[2]}</td><td>${i.data[3]}</td><td>${i.data[4]}</td><td>${i.data[5]}</td><td class="no-print">${link}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratMasuk(${i.rowIndex})">Edit</button></td></tr>`;
+    }).join('');
+  }
+
+  function renderTabelKeluar(arr) {
+    if (!arr || arr.length === 0) { document.getElementById('tb-keluar').innerHTML = '<tr><td colspan="6" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
+    document.getElementById('tb-keluar').innerHTML = arr.map(i => {
+      let link = i.data[4] ? `<a href="${i.data[4]}" target="_blank" class="btn btn-sm btn-outline-success no-print">Lihat File</a>` : '<span class="badge bg-secondary no-print">Tanpa File</span>';
+      return `<tr><td><b>${i.data[0]}</b></td><td>${i.data[1]}</td><td>${i.data[2]}</td><td>${i.data[3]}</td><td class="no-print">${link}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratKeluar(${i.rowIndex})">Edit</button></td></tr>`;
+    }).join('');
+  }
+
+  function renderTabelKIR(arr) {
+    if (!arr || arr.length === 0) { document.getElementById('tb-kir').innerHTML = '<tr><td colspan="8" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
+    document.getElementById('tb-kir').innerHTML = arr.map(i => `<tr><td><b>${i.data[0]}</b></td><td>${i.data[1]}</td><td>${i.data[2]}</td><td>${i.data[3]}</td><td>${i.data[4]}</td><td>${i.data[5]}</td><td>${i.data[6]}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratKIR(${i.rowIndex})">Edit</button></td></tr>`).join('');
+  }
+
+  function renderTabelTugas(arr) {
+    if (!arr || arr.length === 0) { document.getElementById('tb-tugas').innerHTML = '<tr><td colspan="9" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
+    document.getElementById('tb-tugas').innerHTML = arr.map(i => {
+      let spdBadge = (i.data[6] && i.data[6] !== '-') ? `<span class="badge bg-success">${i.data[6]}</span>` : '<span class="badge bg-secondary">-</span>';
+      let link = i.data[7] ? `<a href="${i.data[7]}" target="_blank" class="btn btn-sm btn-outline-warning no-print">Lihat File</a>` : '<span class="badge bg-secondary no-print">Tanpa File</span>';
+      return `<tr><td><b>${i.data[0]}</b></td><td>${i.data[1]}</td><td><span class="badge bg-info text-dark">${i.data[2]}</span></td><td>${i.data[3]}</td><td>${i.data[4]}</td><td>${i.data[5]}</td><td>${spdBadge}</td><td class="no-print">${link}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratTugas(${i.rowIndex})">Edit</button></td></tr>`;
+    }).join('');
+  }
+
+  // =========================================================================
+  // 5. LOADERS DATA DARI APPS SCRIPT API
+  // =========================================================================
+  async function loadSuratMasuk() {
+    const res = await apiGet({ action: 'getSuratMasuk' });
+    if (res.status === 'success') { dataSuratMasuk = res.data || []; filterTabelMasuk(); }
+  }
+  async function loadSuratKeluar() {
+    const res = await apiGet({ action: 'getSuratKeluar' });
+    if (res.status === 'success') { dataSuratKeluar = res.data || []; filterTabelKeluar(); }
+  }
+  async function loadSuratKIR() {
+    const res = await apiGet({ action: 'getSuratKir' });
+    if (res.status === 'success') { dataSuratKIR = res.data || []; filterTabelKIR(); }
+  }
+  async function loadSuratTugas() {
+    const res = await apiGet({ action: 'getSuratTugas' });
+    if (res.status === 'success') { dataSuratTugas = res.data || []; filterTabelTugas(); }
+  }
+
+  // =========================================================================
+  // 6. OPEN MODALS TAMBAH & AMBIL NOMOR OTOMATIS
+  // =========================================================================
+  async function openModalTambahMasuk() {
+    document.getElementById('formMasuk').reset(); document.getElementById('m_rowIndex').value = '';
+    document.getElementById('m_noAgenda').value = 'Memuat nomor...'; modalMasukObj.show();
+    const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Masuk' });
+    if (res.status === 'success') document.getElementById('m_noAgenda').value = res.nomor;
+  }
+
+  async function openModalTambahKeluar() {
+    document.getElementById('formKeluar').reset(); document.getElementById('k_rowIndex').value = '';
+    document.getElementById('k_noSurat').value = 'Memuat nomor...'; modalKeluarObj.show();
+    const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Keluar' });
+    if (res.status === 'success') document.getElementById('k_noSurat').value = res.nomor;
+  }
+
+  async function openModalTambahKIR() {
+    document.getElementById('formKIR').reset(); document.getElementById('kir_rowIndex').value = '';
+    document.getElementById('kir_noAgenda').value = 'Memuat...'; document.getElementById('kir_noSurat').value = 'Memuat nomor...';
+    modalKIRObj.show();
+    const [resAg, resNo] = await Promise.all([
+      apiGet({ action: 'getNextAgendaKIR' }),
+      apiGet({ action: 'getNextNomor', jenis: 'Surat KIR' })
+    ]);
+    if (resAg.status === 'success') document.getElementById('kir_noAgenda').value = resAg.nomor;
+    if (resNo.status === 'success') document.getElementById('kir_noSurat').value = resNo.nomor;
+  }
+
+  async function openModalTambahTugas() {
+    document.getElementById('formTugas').reset(); document.getElementById('tug_rowIndex').value = '';
+    document.getElementById('tug_noSurat').value = 'Memuat nomor...'; modalTugasObj.show();
+    const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Tugas' });
+    if (res.status === 'success') document.getElementById('tug_noSurat').value = res.nomor;
+  }
+
+  async function onSelectKodeKlasifikasi(val) {
+    if (!val) return;
+    const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Keluar', kode: val.split(' - ')[0].trim() });
+    if (res.status === 'success' && document.getElementById('k_noSurat')) {
+      document.getElementById('k_noSurat').value = res.nomor;
+    }
+  }
+
+  // =========================================================================
+  // 7. EDIT DATA
+  // =========================================================================
+  function editSuratMasuk(rowIdx) {
+    let d = dataSuratMasuk.find(i => i.rowIndex === rowIdx).data;
+    document.getElementById('m_rowIndex').value = rowIdx;
+    document.getElementById('m_noAgenda').value = d[0]; document.getElementById('m_noSurat').value = d[1];
+    document.getElementById('m_tglSurat').value = formatDateForInput(d[2]); document.getElementById('m_tglDiterima').value = formatDateForInput(d[3]);
+    document.getElementById('m_pengirim').value = d[4]; document.getElementById('m_perihal').value = d[5];
+    document.getElementById('m_existingLink').value = d[6] || ''; modalMasukObj.show();
+  }
+
+  function editSuratKeluar(rowIdx) {
+    let d = dataSuratKeluar.find(i => i.rowIndex === rowIdx).data;
+    document.getElementById('k_rowIndex').value = rowIdx;
+    document.getElementById('k_noSurat').value = d[0]; document.getElementById('k_tglSurat').value = formatDateForInput(d[1]);
+    document.getElementById('k_tujuan').value = d[2]; document.getElementById('k_perihal').value = d[3];
+    document.getElementById('k_existingLink').value = d[4] || ''; modalKeluarObj.show();
+  }
+
+  function editSuratKIR(rowIdx) {
+    let d = dataSuratKIR.find(i => i.rowIndex === rowIdx).data;
+    document.getElementById('kir_rowIndex').value = rowIdx;
+    document.getElementById('kir_noAgenda').value = d[0]; document.getElementById('kir_noSurat').value = d[1];
+    document.getElementById('kir_nama').value = d[2]; document.getElementById('kir_tglLahir').value = formatDateForInput(d[3]);
+    document.getElementById('kir_alamat').value = d[4]; document.getElementById('kir_tglSurat').value = formatDateForInput(d[5]);
+    document.getElementById('kir_keperluan').value = d[6]; modalKIRObj.show();
+  }
+
+  function editSuratTugas(rowIdx) {
+    let d = dataSuratTugas.find(i => i.rowIndex === rowIdx).data;
+    document.getElementById('tug_rowIndex').value = rowIdx;
+    document.getElementById('tug_noSurat').value = d[0];
+    document.getElementById('tug_tglSurat').value = formatDateForInput(d[1]);
+
+    if (d[2] && d[2].includes(' s.d. ')) {
+      let parts = d[2].split(' s.d. ');
+      document.getElementById('tug_tglMulai').value = formatDateForInput(parts[0]);
+      document.getElementById('tug_tglSelesai').value = formatDateForInput(parts[1]);
+    } else {
+      document.getElementById('tug_tglMulai').value = formatDateForInput(d[2]);
+      document.getElementById('tug_tglSelesai').value = '';
+    }
+
+    document.getElementById('tug_namaPegawai').value = d[3];
+    document.getElementById('tug_tujuan').value = d[4];
+    document.getElementById('tug_perihal').value = d[5];
+    document.getElementById('tug_pakaiSPD').checked = (d[6] && d[6] !== '-');
+    document.getElementById('tug_existingLink').value = d[7] || '';
+    modalTugasObj.show();
+  }
+
+  // =========================================================================
+  // 8. SUBMIT FORM SIMPAN DATA KE APPS SCRIPT API
+  // =========================================================================
+  function setBtnLoading(btn, isLoading, textDef = 'Simpan') {
+    if (!btn) return;
+    if (isLoading) {
+      btn.disabled = true;
+      btn.setAttribute('data-original-text', btn.innerHTML);
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = btn.getAttribute('data-original-text') || textDef;
+    }
+  }
+
+  async function submitFormMasuk(e) {
+    e.preventDefault();
+    let form = e.target;
+    let btnSubmit = form.querySelector('button[type="submit"]');
+    if (btnSubmit && btnSubmit.disabled) return;
+    setBtnLoading(btnSubmit, true);
+
+    try {
+      let obj = { rowIndex: form.rowIndex.value, noAgenda: form.noAgenda.value, noSurat: form.noSurat.value, tglSurat: form.tglSurat.value, tglDiterima: form.tglDiterima.value, pengirim: form.pengirim.value, perihal: form.perihal.value, existingLink: form.existingLink.value };
+      let fileInput = document.getElementById('m_fileInput');
+      let fileObj = fileInput.files.length > 0 ? await readFileAsBase64(fileInput.files[0]) : null;
+
+      const res = await apiPost('simpanSuratMasuk', obj, fileObj);
+      setBtnLoading(btnSubmit, false);
+      if (res.status === 'success') {
+        tampilkanNotifikasi(res.message);
+        modalMasukObj.hide();
+        loadSuratMasuk();
+      } else {
+        tampilkanNotifikasi('Gagal: ' + res.message, 'danger');
+      }
+    } catch (err) {
+      setBtnLoading(btnSubmit, false);
+      tampilkanNotifikasi('Gagal: ' + err.message, 'danger');
+    }
+  }
+
+  async function submitFormKeluar(e) {
+    e.preventDefault();
+    let form = e.target;
+    let btnSubmit = form.querySelector('button[type="submit"]');
+    if (btnSubmit && btnSubmit.disabled) return;
+    setBtnLoading(btnSubmit, true);
+
+    try {
+      let obj = { rowIndex: form.rowIndex.value, noSurat: form.noSurat.value, tglSurat: form.tglSurat.value, tujuan: form.tujuan.value, perihal: form.perihal.value, existingLink: form.existingLink.value };
+      let fileInput = document.getElementById('k_fileInput');
+      let fileObj = fileInput.files.length > 0 ? await readFileAsBase64(fileInput.files[0]) : null;
+
+      const res = await apiPost('simpanSuratKeluar', obj, fileObj);
+      setBtnLoading(btnSubmit, false);
+      if (res.status === 'success') {
+        tampilkanNotifikasi(res.message);
+        modalKeluarObj.hide();
+        loadSuratKeluar();
+      } else {
+        tampilkanNotifikasi('Gagal: ' + res.message, 'danger');
+      }
+    } catch (err) {
+      setBtnLoading(btnSubmit, false);
+      tampilkanNotifikasi('Gagal: ' + err.message, 'danger');
+    }
+  }
+
+  async function submitFormKIR(e) {
+    e.preventDefault();
+    let form = e.target;
+    let btnSubmit = form.querySelector('button[type="submit"]');
+    if (btnSubmit && btnSubmit.disabled) return;
+    setBtnLoading(btnSubmit, true);
+
+    try {
+      let obj = { rowIndex: form.rowIndex.value, noAgenda: form.noAgenda.value, noSurat: form.noSurat.value, nama: form.nama.value, tglLahir: form.tglLahir.value, alamat: form.alamat.value, tglSurat: form.tglSurat.value, keperluan: form.keperluan.value };
+      const res = await apiPost('simpanSuratKIR', obj);
+      setBtnLoading(btnSubmit, false);
+      if (res.status === 'success') {
+        tampilkanNotifikasi(res.message);
+        modalKIRObj.hide();
+        loadSuratKIR();
+      } else {
+        tampilkanNotifikasi('Gagal: ' + res.message, 'danger');
+      }
+    } catch (err) {
+      setBtnLoading(btnSubmit, false);
+      tampilkanNotifikasi('Gagal: ' + err.message, 'danger');
+    }
+  }
+
+  async function submitFormTugas(e) {
+    e.preventDefault();
+    let form = e.target;
+    let btnSubmit = form.querySelector('button[type="submit"]');
+    if (btnSubmit && btnSubmit.disabled) return;
+    setBtnLoading(btnSubmit, true);
+
+    try {
+      let tglMulai = formatDateFromInput(document.getElementById('tug_tglMulai').value);
+      let tglSelesai = formatDateFromInput(document.getElementById('tug_tglSelesai').value);
+      let tglKegiatanFormatted = (tglSelesai && tglSelesai !== tglMulai) ? `${tglMulai} s.d. ${tglSelesai}` : tglMulai;
+
+      let obj = {
+        rowIndex: form.rowIndex.value,
+        noSurat: form.noSurat.value,
+        tglSurat: form.tglSurat.value,
+        tglKegiatan: tglKegiatanFormatted,
+        namaPegawai: form.namaPegawai.value,
+        pakaiSPD: document.getElementById('tug_pakaiSPD').checked,
+        tujuan: form.tujuan.value,
+        perihal: form.perihal.value,
+        existingLink: document.getElementById('tug_existingLink').value
+      };
+
+      let fileInput = document.getElementById('tug_fileInput');
+      let fileObj = fileInput.files.length > 0 ? await readFileAsBase64(fileInput.files[0]) : null;
+
+      const res = await apiPost('simpanSuratTugas', obj, fileObj);
+      setBtnLoading(btnSubmit, false);
+      if (res.status === 'success') {
+        tampilkanNotifikasi(res.message);
+        modalTugasObj.hide();
+        loadSuratTugas();
+      } else {
+        tampilkanNotifikasi('Gagal: ' + res.message, 'danger');
+      }
+    } catch (err) {
+      setBtnLoading(btnSubmit, false);
+      tampilkanNotifikasi('Gagal: ' + err.message, 'danger');
+    }
+  }
+
+  // =========================================================================
+  // 9. CETAK LAPORAN
+  // =========================================================================
+  function openModalCetak() {
+    if (modalCetakObj) modalCetakObj.show();
+  }
+
+  async function prosesCetakLaporan() {
+    var jenis = document.getElementById('cetakJenisSurat')?.value || 'masuk';
+    var bulan = document.getElementById('cetakBulan')?.value || '';
+    var tahun = document.getElementById('cetakTahun')?.value || new Date().getFullYear().toString();
+
+    var namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    var labelBulan = (bulan !== "" && !isNaN(parseInt(bulan, 10))) ? namaBulan[parseInt(bulan, 10) - 1] : "Semua Bulan";
+
+    var labelJenis = { masuk: "SURAT MASUK", keluar: "SURAT KELUAR", kir: "SURAT KIR SEHAT", tugas: "SURAT TUGAS" }[jenis] || "SURAT MASUK";
+
+    document.getElementById('printTitle').innerText = "LAPORAN REKAPITULASI " + labelJenis;
+    document.getElementById('printSubtitle').innerText = "Periode: " + labelBulan + " " + tahun;
+
+    if (modalCetakObj) modalCetakObj.hide();
+
+    const res = await apiGet({ action: 'getLaporan', jenis, bulan, tahun });
+    var data = res.status === 'success' ? res.data : [];
+    var container = document.getElementById('tabelHasilCetak');
+
+    if (!data || data.length === 0) {
+      container.innerHTML = "<p class='text-center my-4 fw-bold fs-5'>Tidak ada data surat pada periode ini.</p>";
+    } else {
+      var html = '<table class="table table-bordered align-middle" style="width:100%; border-collapse: collapse;" border="1">';
+      if (jenis === 'masuk') {
+        html += '<thead><tr style="background-color: #f0f0f0;"><th>No. Agenda</th><th>No. Surat Pengirim</th><th>Tgl Surat</th><th>Tgl Diterima</th><th>Pengirim</th><th>Perihal</th></tr></thead><tbody>';
+        data.forEach(r => { html += `<tr><td>${r[0]||''}</td><td>${r[1]||''}</td><td>${r[2]||''}</td><td>${r[3]||''}</td><td>${r[4]||''}</td><td>${r[5]||''}</td></tr>`; });
+      } else if (jenis === 'keluar') {
+        html += '<thead><tr style="background-color: #f0f0f0;"><th>No. Surat</th><th>Tgl Surat</th><th>Tujuan</th><th>Perihal</th></tr></thead><tbody>';
+        data.forEach(r => { html += `<tr><td>${r[0]||''}</td><td>${r[1]||''}</td><td>${r[2]||''}</td><td>${r[3]||''}</td></tr>`; });
+      } else if (jenis === 'kir') {
+        html += '<thead><tr style="background-color: #f0f0f0;"><th>No. Agenda</th><th>No. Surat</th><th>Nama</th><th>Tgl Lahir</th><th>Alamat</th><th>Tgl Surat</th><th>Keperluan</th></tr></thead><tbody>';
+        data.forEach(r => { html += `<tr><td>${r[0]||''}</td><td>${r[1]||''}</td><td>${r[2]||''}</td><td>${r[3]||''}</td><td>${r[4]||''}</td><td>${r[5]||''}</td><td>${r[6]||''}</td></tr>`; });
+      } else if (jenis === 'tugas') {
+        html += '<thead><tr style="background-color: #f0f0f0;"><th>No. Surat</th><th>Tgl Surat</th><th>Tgl Kegiatan</th><th>Nama Pegawai</th><th>Tujuan</th><th>Perihal</th><th>No. SPD</th></tr></thead><tbody>';
+        data.forEach(r => { html += `<tr><td>${r[0]||''}</td><td>${r[1]||''}</td><td>${r[2]||''}</td><td>${r[3]||''}</td><td>${r[4]||''}</td><td>${r[5]||''}</td><td>${r[6]||''}</td></tr>`; });
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    setTimeout(function() {
+      var isilaporan = document.getElementById('areaCetakLaporan').innerHTML;
+      var printWindow = window.open('', '_blank', 'width=1000,height=700');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Cetak Laporan</title>
+          <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+          <style>
+            body { padding: 20px; font-family: Arial, sans-serif; color: #000; }
+            .print-header { display: block !important; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+            th, td { border: 1px solid #000 !important; padding: 6px 8px !important; font-size: 12px; }
+            th { background-color: #f2f2f2 !important; text-align: center; }
+            @media print { @page { size: landscape; margin: 10mm; } }
+          </style>
+        </head>
+        <body>
+          ${isilaporan}
+          <script>window.onload = function() { setTimeout(function() { window.print(); window.close(); }, 500); };<\/script>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }, 300);
+  }
+
+  // =========================================================================
+  // 10. PENGATURAN & HELPER TANGGAL
+  // =========================================================================
+  function applyPengaturanForm(cfg) {
+    document.getElementById('cfg_NO_URUT_MASUK').value = cfg.NO_URUT_MASUK || 0;
+    document.getElementById('cfg_NO_URUT_KELUAR').value = cfg.NO_URUT_KELUAR || 0;
+    document.getElementById('cfg_NO_URUT_KIR').value = cfg.NO_URUT_KIR || 0;
+    document.getElementById('cfg_NO_URUT_TUGAS').value = cfg.NO_URUT_TUGAS || 0;
+    document.getElementById('cfg_KODE_PUSKESMAS').value = cfg.KODE_PUSKESMAS || 'PKM-MJK';
+    document.getElementById('cfg_KODE_SURAT_MASUK').value = cfg.KODE_SURAT_MASUK || 'SM';
+    document.getElementById('cfg_KODE_SURAT_KELUAR').value = cfg.KODE_SURAT_KELUAR || '440';
+    document.getElementById('cfg_FORMAT_SURAT').value = cfg.FORMAT_SURAT || '{KODE_SURAT}/{NO}/{KODE_PKM}/{TAHUN}';
+  }
+
+  async function loadPengaturan() {
+    const res = await apiGet({ action: 'getInitData' });
+    if (res.status === 'success' && res.pengaturan) applyPengaturanForm(res.pengaturan);
+  }
+
+  async function submitPengaturan(e) {
+    e.preventDefault();
+    const res = await apiPost('simpanPengaturan', {
+      NO_URUT_MASUK: document.getElementById('cfg_NO_URUT_MASUK').value,
+      NO_URUT_KELUAR: document.getElementById('cfg_NO_URUT_KELUAR').value,
+      NO_URUT_KIR: document.getElementById('cfg_NO_URUT_KIR').value,
+      NO_URUT_TUGAS: document.getElementById('cfg_NO_URUT_TUGAS').value,
+      KODE_PUSKESMAS: document.getElementById('cfg_KODE_PUSKESMAS').value,
+      KODE_SURAT_MASUK: document.getElementById('cfg_KODE_SURAT_MASUK').value,
+      KODE_SURAT_KELUAR: document.getElementById('cfg_KODE_SURAT_KELUAR').value,
+      FORMAT_SURAT: document.getElementById('cfg_FORMAT_SURAT').value
+    });
+    if (res.status === 'success') tampilkanNotifikasi(res.message, 'primary');
+  }
+
+  function formatDateForInput(dateStr) {
+    if (!dateStr) return '';
+    let str = String(dateStr).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    let parts = str.split(/[-/]/);
+    if (parts.length === 3) {
+      let p0 = parseInt(parts[0], 10), p1 = parseInt(parts[1], 10), p2 = parseInt(parts[2], 10);
+      if (parts[0].length === 4) return `${p0}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`;
+      if (parts[2].length === 4) {
+        let month = p0 > 12 ? p1 : (p1 > 12 ? p0 : p0);
+        let day = p0 > 12 ? p0 : (p1 > 12 ? p1 : p1);
+        return `${p2}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+    }
+    return dateStr;
+  }
+
+  function formatDateFromInput(dateStr) {
+    if (!dateStr) return '';
+    let parts = dateStr.split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+  }
+
+  // =========================================================================
+  // 11. KLASIFIKASI ARSIP & AUTOCOMPLETE MODAL
+  // =========================================================================
+  function filterKodeKlasifikasiModal(keyword) {
+    var dropdown = document.getElementById('dropdownModalKlasifikasi');
+    if (!dropdown) return;
+    dropdown.innerHTML = '';
+    var inputVal = (keyword || '').toLowerCase().trim();
+
+    var filtered = masterKlasifikasi.filter(item => {
+      if (!inputVal) return true;
+      return (item.kode && item.kode.toLowerCase().includes(inputVal)) || (item.nama && item.nama.toLowerCase().includes(inputVal));
+    });
+
+    if (!inputVal) filtered = filtered.slice(0, 15);
+
+    if (filtered.length > 0) {
+      filtered.forEach(item => {
+        var li = document.createElement('li');
+        li.className = 'dropdown-item py-2 px-3 border-bottom';
+        li.style.cursor = 'pointer';
+        li.style.whiteSpace = 'normal';
+        li.innerHTML = `<strong class="text-primary">${item.kode}</strong> - ${item.nama}`;
+        li.onmousedown = function(e) {
+          e.preventDefault();
+          document.getElementById('k_pilihKode').value = `${item.kode} - ${item.nama}`;
+          dropdown.style.display = 'none';
+          onSelectKodeKlasifikasi(item.kode);
+        };
+        dropdown.appendChild(li);
+      });
+      dropdown.style.display = 'block';
+    } else {
+      dropdown.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var input = document.getElementById('k_pilihKode');
+    var dropdown = document.getElementById('dropdownModalKlasifikasi');
+    if (input && dropdown && !input.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  async function loadBaganKlasifikasi() {
+    let container = document.getElementById('baganKlasifikasiContainer');
+    if (container) container.innerHTML = '<div class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat Bagan Klasifikasi...</div>';
+    await loadInitMasterData();
+    renderBaganKlasifikasi(masterBaganKlasifikasi);
+  }
+
+  function renderBaganKlasifikasi(dataList) {
+    let container = document.getElementById('baganKlasifikasiContainer');
+    if (!container) return;
+    if (!dataList || dataList.length === 0) {
+      container.innerHTML = '<p class="text-center text-muted my-3">Data klasifikasi tidak ditemukan.</p>';
+      return;
+    }
+
+    let kelompokUtama = [
+      { prefix: '0', title: '000 - UMUM' },
+      { prefix: '1', title: '100 - PEMERINTAHAN' },
+      { prefix: '2', title: '200 - POLITIK' },
+      { prefix: '3', title: '300 - KEAMANAN DAN KETERTIBAN' },
+      { prefix: '4', title: '400 - KESEJAHTERAAN RAKYAT' },
+      { prefix: '5', title: '500 - PEREKONOMIAN' },
+      { prefix: '6', title: '600 - PEKERJAAN UMUM DAN KETENAGAKERJAAN' },
+      { prefix: '7', title: '700 - PENGAWASAN' },
+      { prefix: '8', title: '800 - KEPEGAWAIAN' },
+      { prefix: '9', title: '900 - KEUANGAN' }
+    ];
+
+    let html = '<div class="accordion" id="accordionKlasifikasi">';
+    kelompokUtama.forEach((kel, idx) => {
+      let items = dataList.filter(item => String(item.kode).trim().startsWith(kel.prefix));
+      if (items.length > 0) {
+        let accId = 'collapseKel' + idx;
+        html += `
+          <div class="accordion-item mb-2 border rounded shadow-sm">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold py-2 bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#${accId}">
+                <i class="bi bi-folder-fill text-warning me-2 fs-5"></i> ${kel.title}
+                <span class="badge bg-secondary ms-auto me-2">${items.length} Kode</span>
+              </button>
+            </h2>
+            <div id="${accId}" class="accordion-collapse collapse" data-bs-parent="#accordionKlasifikasi">
+              <div class="accordion-body p-2 bg-white">
+                <div class="list-group list-group-flush">
+                  ${items.map(item => `
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3 border-bottom-subtle">
+                      <div><span class="badge bg-primary me-2 font-monospace fs-6">${item.kode}</span><span class="fw-semibold text-dark">${item.nama}</span></div>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">AKTIF</span>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  }
+
+  function cariKlasifikasiBagan() {
+    let keyword = document.getElementById('searchKlasifikasiBagan').value.toLowerCase().trim();
+    if (!keyword) { renderBaganKlasifikasi(masterBaganKlasifikasi); return; }
+    let filtered = masterBaganKlasifikasi.filter(item => (item.kode && item.kode.toLowerCase().includes(keyword)) || (item.nama && item.nama.toLowerCase().includes(keyword)));
+    renderBaganKlasifikasi(filtered);
+    setTimeout(() => {
+      document.querySelectorAll('#accordionKlasifikasi .accordion-collapse').forEach(el => new bootstrap.Collapse(el, { show: true }));
+    }, 100);
+  }
+
+  // =========================================================================
+  // 12. DOKUMEN LAIN (FOLDER VIEW)
+  // =========================================================================
+  async function loadDokumenLain() {
+    const res = await apiGet({ action: 'getDokumenLain' });
+    if (res.status === 'success') {
+      dataDokumenLain = res.data || [];
+      updateHitunganFolder();
+      if (folderAktif) bukaFolder(folderAktif);
+      else renderTabelDokumenLain(dataDokumenLain);
+    }
+  }
+
+  function filterTabelDokumenLain() {
+    let k = document.getElementById('searchDokumenLain').value.toLowerCase();
+    renderTabelDokumenLain(dataDokumenLain.filter(i => (i.data[0] && i.data[0].toLowerCase().includes(k)) || (i.data[1] && i.data[1].toLowerCase().includes(k)) || (i.data[3] && i.data[3].toLowerCase().includes(k))));
+  }
+
+  function updateHitunganFolder() {
+    if (document.getElementById('count-SOP')) document.getElementById('count-SOP').innerText = dataDokumenLain.filter(i => i.data[1] === 'REKAPITULASI').length + " Dokumen";
+    if (document.getElementById('count-SK')) document.getElementById('count-SK').innerText = dataDokumenLain.filter(i => i.data[1] === 'Surat Keputusan (SK)').length + " Dokumen";
+    if (document.getElementById('count-Laporan')) document.getElementById('count-Laporan').innerText = dataDokumenLain.filter(i => i.data[1] === 'Laporan').length + " Dokumen";
+    if (document.getElementById('count-Lainnya')) document.getElementById('count-Lainnya').innerText = dataDokumenLain.filter(i => i.data[1] === 'Lainnya' || !i.data[1]).length + " Dokumen";
+  }
+
+  function bukaFolder(namaKategori) {
+    folderAktif = namaKategori;
+    document.getElementById('viewFolderGrid').style.display = 'none';
+    document.getElementById('viewDokumenTable').style.display = 'block';
+    document.getElementById('judulFolderAktif').innerText = "Folder: " + namaKategori;
+    renderTabelDokumenLain(dataDokumenLain.filter(i => (i.data[1] || 'Lainnya') === namaKategori));
+  }
+
+  function tutupFolder() {
+    folderAktif = "";
+    document.getElementById('viewFolderGrid').style.display = 'flex';
+    document.getElementById('viewDokumenTable').style.display = 'none';
+  }
+
+  function renderTabelDokumenLain(arr) {
+    if (!arr || arr.length === 0) { document.getElementById('tb-dokumenLain').innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada dokumen</td></tr>'; return; }
+    document.getElementById('tb-dokumenLain').innerHTML = arr.map(i => {
+      let link = i.data[5] ? `<a href="${i.data[5]}" target="_blank" class="btn btn-sm btn-outline-secondary no-print">Lihat File</a>` : '<span class="badge bg-secondary no-print">Tanpa File</span>';
+      return `<tr><td><b>${i.data[0]}</b></td><td><span class="badge bg-info text-dark">${i.data[1] || 'Lainnya'}</span></td><td>${i.data[2]}</td><td>${i.data[3]}</td><td>${i.data[4]}</td><td class="no-print">${link}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editDokumenLain(${i.rowIndex})">Edit</button></td></tr>`;
+    }).join('');
+  }
+
+  function openModalTambahDokumenLain() {
+    document.getElementById('formDokumenLain').reset();
+    document.getElementById('dl_rowIndex').value = '';
+    if (folderAktif && document.getElementById('dl_kategori')) document.getElementById('dl_kategori').value = folderAktif;
+    modalDokumenLainObj.show();
+  }
+
+  function editDokumenLain(rowIdx) {
+    let item = dataDokumenLain.find(i => i.rowIndex === rowIdx);
+    if (!item) return;
+    let d = item.data;
+    document.getElementById('dl_rowIndex').value = rowIdx;
+    document.getElementById('dl_noAgenda').value = d[0];
+    document.getElementById('dl_kategori').value = d[1] || 'Lainnya';
+    document.getElementById('dl_namaDokumen').value = d[2];
+    document.getElementById('dl_tglDokumen').value = formatDateForInput(d[3]);
+    document.getElementById('dl_keterangan').value = d[4];
+    document.getElementById('dl_existingLink').value = d[5] || '';
+    modalDokumenLainObj.show();
+  }
+
+  async function submitFormDokumenLain(e) {
+    e.preventDefault();
+    let form = e.target;
+    let btnSubmit = form.querySelector('button[type="submit"]');
+    if (btnSubmit && btnSubmit.disabled) return;
+    setBtnLoading(btnSubmit, true);
+
+    try {
+      let obj = {
+        rowIndex: form.rowIndex.value,
+        noAgenda: form.noAgenda.value,
+        kategori: document.getElementById('dl_kategori').value || 'Lainnya',
+        namaDokumen: form.namaDokumen.value,
+        tglDokumen: form.tglDokumen.value,
+        keterangan: form.keterangan.value,
+        existingLink: form.existingLink.value
+      };
+      let fileInput = document.getElementById('dl_fileInput');
+      let fileObj = (fileInput && fileInput.files.length > 0) ? await readFileAsBase64(fileInput.files[0]) : null;
+
+      const res = await apiPost('simpanDokumenLain', obj, fileObj);
+      setBtnLoading(btnSubmit, false);
+      if (res.status === 'success') {
+        tampilkanNotifikasi(res.message);
+        modalDokumenLainObj.hide();
+        loadDokumenLain();
+      } else {
+        tampilkanNotifikasi('Gagal: ' + res.message, 'danger');
+      }
+    } catch (err) {
+      setBtnLoading(btnSubmit, false);
+      tampilkanNotifikasi('Gagal: ' + err.message, 'danger');
+    }
+  }
+
+  // =========================================================================
+  // 13. MATRIKS JADWAL KEGIATAN (OTOMATIS BULAN BERJALAN & ANTI-LIBUR)
+  // =========================================================================
+  function initDefaultBulanTahunJadwal() {
+    let today = new Date();
+    let currentMonthNum = today.getMonth() + 1;
+    let currentMonthStr = String(currentMonthNum).padStart(2, '0');
+    let currentYear = today.getFullYear();
+
+    let elBulan = document.getElementById('jadwal_bulan');
+    let elTahun = document.getElementById('jadwal_tahun');
+
+    if (elBulan) {
+      if (elBulan.querySelector(`option[value="${currentMonthStr}"]`)) elBulan.value = currentMonthStr;
+      else elBulan.selectedIndex = currentMonthNum - 1;
+    }
+    if (elTahun) elTahun.value = currentYear;
+  }
+
+  async function loadMatriksJadwal() {
+    let bln = document.getElementById('jadwal_bulan').value;
+    let thn = document.getElementById('jadwal_tahun').value;
+
+    if (daftarPegawaiMatriks.length === 0) {
+      const initRes = await apiGet({ action: 'getInitData' });
+      if (initRes.status === 'success') daftarPegawaiMatriks = initRes.pegawai || [];
+    }
+
+    const res = await apiGet({ action: 'getJadwal', periode: `${thn}-${bln}` });
+    if (res.status === 'success') {
+      dataJadwalBulanIni = res.data || [];
+      renderMatriksTabel(bln, thn);
+    }
+  }
+
+  function renderMatriksTabel(bln, thn) {
+    let daysInMonth = new Date(thn, bln, 0).getDate();
+    let liburNasional = [`${thn}-01-01`, `${thn}-05-01`, `${thn}-08-17`, `${thn}-12-25`];
+
+    let headerHtml = '<th style="min-width: 180px; text-align: left; position: sticky; left: 0; background-color: #212529; z-index: 3;">Nama Pegawai</th>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      let tglFull = `${thn}-${bln}-${String(d).padStart(2, '0')}`;
+      let dayOfWeek = new Date(thn, parseInt(bln) - 1, d).getDay();
+      let isLibur = (dayOfWeek === 0 || dayOfWeek === 6 || liburNasional.includes(tglFull));
+      headerHtml += `<th style="min-width: 42px;" class="${isLibur ? 'bg-danger text-white' : ''}">${d}</th>`;
+    }
+    document.getElementById('headerMatriksTgl').innerHTML = headerHtml;
+
+    let bodyHtml = '';
+    daftarPegawaiMatriks.forEach((nama, pIdx) => {
+      bodyHtml += `<tr><td style="text-align: left; position: sticky; left: 0; background-color: #ffffff; font-weight: bold; z-index: 2;" class="border-end">${nama}</td>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        let tglFull = `${thn}-${bln}-${String(d).padStart(2, '0')}`;
+        let dayOfWeek = new Date(thn, parseInt(bln) - 1, d).getDay();
+        let isLibur = (dayOfWeek === 0 || dayOfWeek === 6 || liburNasional.includes(tglFull));
+
+        let item = dataJadwalBulanIni.find(j => j.nama === nama && j.tgl === tglFull);
+        let kodeText = item ? item.kode : '';
+        let bgStyle = isLibur ? 'background-color: #ffe6e6;' : '';
+        if (item && item.kode) {
+          bgStyle = `background-color: ${item.warna || '#d1e7dd'}; font-weight: bold; color: #212529;`;
+        }
+        bodyHtml += `<td style="${bgStyle} cursor: pointer;" onclick="bukaModalInputJadwalByIndex(${pIdx}, '${tglFull}')">${kodeText}</td>`;
+      }
+      bodyHtml += `</tr>`;
+    });
+    document.getElementById('bodyMatriksJadwal').innerHTML = bodyHtml;
+  }
+
+  function bukaModalInputJadwalByIndex(pIdx, tgl) {
+    let bln = document.getElementById('jadwal_bulan').value;
+    let thn = document.getElementById('jadwal_tahun').value;
+    let liburNasional = [`${thn}-01-01`, `${thn}-05-01`, `${thn}-08-17`, `${thn}-12-25`];
+
+    let dateParts = tgl.split('-');
+    let dayOfWeek = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2])).getDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6 || liburNasional.includes(tgl)) {
+      alert("Tanggal " + tgl + " adalah Hari Libur (Sabtu/Minggu/Libur Nasional) dan tidak dapat diisi kegiatan!");
+      return;
+    }
+
+    let nama = daftarPegawaiMatriks[pIdx];
+    let item = dataJadwalBulanIni.find(j => j.nama === nama && j.tgl === tgl);
+
+    document.getElementById('mj_rowIndex').value = item ? item.rowIndex : '';
+    document.getElementById('mj_tgl').value = tgl;
+    document.getElementById('mj_nama').value = nama;
+    document.getElementById('lbl_mj_nama').innerText = nama;
+    document.getElementById('lbl_mj_tgl').innerText = tgl;
+    document.getElementById('mj_kode').value = item ? item.kode : '';
+    document.getElementById('mj_warna').value = item ? (item.warna || '#d1e7dd') : '#d1e7dd';
+    document.getElementById('mj_lokasi').value = item ? item.lokasi : '';
+    document.getElementById('mj_ket').value = item ? item.ket : '';
+
+    let daysInMonth = new Date(thn, bln, 0).getDate();
+    let tglContainer = document.getElementById('containerCopyTanggal');
+    let htmlTgl = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+      let tFull = `${thn}-${bln}-${String(d).padStart(2, '0')}`;
+      let dWeek = new Date(thn, parseInt(bln) - 1, d).getDay();
+      if (tFull !== tgl && dWeek !== 0 && dWeek !== 6 && !liburNasional.includes(tFull)) {
+        htmlTgl += `<div class="form-check form-check-inline me-2 mb-1"><input class="form-check-input chk-copy-tgl" type="checkbox" value="${tFull}" id="chk_tgl_${d}"><label class="form-check-label small" for="chk_tgl_${d}">Tgl ${d}</label></div>`;
+      }
+    }
+    tglContainer.innerHTML = htmlTgl || '<span class="text-muted small">Tidak ada tanggal kerja lain.</span>';
+
+    let copyContainer = document.getElementById('containerCopyPegawai');
+    copyContainer.innerHTML = daftarPegawaiMatriks.map((pNama, idx) => pNama !== nama ? `<div class="form-check form-check-inline me-3 mb-1"><input class="form-check-input chk-copy-pegawai" type="checkbox" value="${pNama}" id="chk_peg_${idx}"><label class="form-check-label small" for="chk_peg_${idx}">${pNama}</label></div>` : '').join('');
+
+    modalInputJadwalObj.show();
+  }
+
+  function toggleSelectAllPegawaiMatriks() {
+    let chks = document.querySelectorAll('.chk-copy-pegawai');
+    let allChecked = Array.from(chks).every(c => c.checked);
+    chks.forEach(c => c.checked = !allChecked);
+  }
+
+  async function simpanJadwalAktif() {
+    let rowIndex = document.getElementById('mj_rowIndex').value;
+    let tglUtama = document.getElementById('mj_tgl').value;
+    let namaUtama = document.getElementById('mj_nama').value;
+    let kode = document.getElementById('mj_kode').value;
+    let warna = document.getElementById('mj_warna').value || '#d1e7dd';
+    let lokasi = document.getElementById('mj_lokasi').value;
+    let ket = document.getElementById('mj_ket').value;
+
+    if (!kode) { alert("Kode Kegiatan tidak boleh kosong!"); return; }
+
+    let selectedTanggal = [tglUtama];
+    document.querySelectorAll('.chk-copy-tgl:checked').forEach(c => { if (!selectedTanggal.includes(c.value)) selectedTanggal.push(c.value); });
+
+    let selectedPegawai = [namaUtama];
+    document.querySelectorAll('.chk-copy-pegawai:checked').forEach(c => { if (!selectedPegawai.includes(c.value)) selectedPegawai.push(c.value); });
+
+    let res;
+    if (selectedPegawai.length === 1 && selectedTanggal.length === 1 && rowIndex) {
+      res = await apiPost('simpanJadwalSingle', { rowIndex, tgl: tglUtama, nama: namaUtama, kode, warna, lokasi, ket });
+    } else {
+      res = await apiPost('simpanJadwalMassal', { kode, warna, lokasi, ket, daftarTanggal: selectedTanggal, daftarPegawai: selectedPegawai });
+    }
+
+    if (res.status === 'success') {
+      modalInputJadwalObj.hide();
+      loadMatriksJadwal();
+    } else {
+      alert("Gagal menyimpan: " + res.message);
+    }
+  }
+
+  async function hapusJadwalAktif() {
+    let rowIndex = document.getElementById('mj_rowIndex').value;
+    let tgl = document.getElementById('mj_tgl').value;
+    let nama = document.getElementById('mj_nama').value;
+
+    if (!confirm("Apakah Anda yakin ingin menghapus kegiatan ini?")) return;
+
+    const res = await apiPost('hapusJadwal', { rowIndex, tgl, nama });
+    if (res.status === 'success') {
+      modalInputJadwalObj.hide();
+      loadMatriksJadwal();
+    } else {
+      alert("Gagal menghapus: " + res.message);
+    }
+  }
+</script>
+</body>
+</html>
