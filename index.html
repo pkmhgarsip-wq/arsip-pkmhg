@@ -306,7 +306,8 @@
       </div>
       <hr style="border: 2px solid #000; opacity: 1; margin-top: 6px; margin-bottom: 14px;">
       <h4 id="printTitle" class="fw-bold text-uppercase text-center" style="font-size: 13pt;">LAPORAN SURAT</h4>
-      <p id="printSubtitle" class="text-center mb-3 fw-bold"></p>
+      <p id="printSubtitle" class="text-center mb-1 fw-bold"></p>
+      <p id="printTotal" class="text-center mb-3 fw-bold" style="font-size: 11pt;"></p>
     </div>
     <div id="tabelHasilCetak"></div>
   </div>
@@ -1448,7 +1449,7 @@
     }
   }
 
-  // =========================================================================
+ // =========================================================================
   // 9. CETAK LAPORAN
   // =========================================================================
   function openModalCetak() {
@@ -1473,10 +1474,32 @@
     const res = await apiGet({ action: 'getLaporan', jenis, bulan, tahun });
     var data = res.status === 'success' ? res.data : [];
     var container = document.getElementById('tabelHasilCetak');
+    var elTotal = document.getElementById('printTotal');
 
     if (!data || data.length === 0) {
+      if (elTotal) elTotal.innerText = "Jumlah Surat: 0 Surat";
       container.innerHTML = "<p class='text-center my-4 fw-bold fs-5'>Tidak ada data surat pada periode ini.</p>";
     } else {
+      if (elTotal) {
+        if (bulan !== "") {
+          elTotal.innerText = `Jumlah Surat Bulan ${labelBulan} ${tahun}: ${data.length} Surat`;
+        } else {
+          let idxTgl = (jenis === 'masuk') ? 2 : (jenis === 'kir' ? 5 : 1);
+          let rekapBln = {};
+          data.forEach(r => {
+            let tglFormatted = formatDateForInput(r[idxTgl]);
+            let parts = tglFormatted.split('-');
+            if (parts.length === 3) {
+              let blnIdx = parseInt(parts[1], 10) - 1;
+              let nmBln = namaBulan[blnIdx] || parts[1];
+              rekapBln[nmBln] = (rekapBln[nmBln] || 0) + 1;
+            }
+          });
+          let rincianTeks = Object.keys(rekapBln).map(b => `${b}: ${rekapBln[b]}`).join(' | ');
+          elTotal.innerHTML = `Total Keseluruhan Tahun ${tahun}: ${data.length} Surat` + (rincianTeks ? `<br><span style="font-weight: normal; font-size: 10pt;">(${rincianTeks})</span>` : '');
+        }
+      }
+
       var html = '<table class="table table-bordered align-middle" style="width:100%; border-collapse: collapse;" border="1">';
       if (jenis === 'masuk') {
         html += '<thead><tr style="background-color: #f0f0f0;"><th>No. Agenda</th><th>No. Surat Pengirim</th><th>Tgl Surat</th><th>Tgl Diterima</th><th>Pengirim</th><th>Perihal</th></tr></thead><tbody>';
