@@ -286,19 +286,26 @@
 
 <div class="container-fluid px-4">
 
-  <!-- AREA KHUSUS YANG AKAN DITAMPILKAN SAAT PRINT/PDF -->
+<!-- AREA KHUSUS YANG AKAN DITAMPILKAN SAAT PRINT/PDF -->
   <div id="areaCetakLaporan">
     <div class="print-header">
-      <div class="d-flex align-items-center justify-content-center mb-2">
-        <img src="https://lh3.googleusercontent.com/d/1YaGmoU50rGCeSWXWtmb3ESoNoEcY83FQ" width="70" height="70" class="me-3">
-        <div class="text-center">
-          <h4 class="fw-bold mb-0 text-uppercase" style="font-size: 16pt;">PEMERINTAH KABUPATEN HULU SUNGAI UTARA</h4>
-          <h3 class="fw-bold mb-0 text-uppercase" style="font-size: 18pt;">PUSKESMAS HAUR GADING</h3>
-          <p class="mb-0 small">Desa Palimbang Sari, Kec. Haur Gading, Kabupaten Hulu Sungai Utara</p>
+      <div class="d-flex align-items-center justify-content-between mb-2 px-2">
+        <!-- LOGO KIRI: KABUPATEN HULU SUNGAI UTARA -->
+        <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-hsu.png" width="68" height="78" style="object-fit: contain;" alt="Logo HSU">
+        
+        <!-- TEKS KOP TENGAH -->
+        <div class="text-center flex-grow-1 px-2">
+          <h4 class="fw-bold mb-0 text-uppercase" style="font-size: 14pt; letter-spacing: 0.5px;">PEMERINTAH KABUPATEN HULU SUNGAI UTARA</h4>
+          <h5 class="fw-bold mb-0 text-uppercase" style="font-size: 12pt;">DINAS KESEHATAN</h5>
+          <h3 class="fw-bold mb-0 text-uppercase" style="font-size: 16pt;">UPT PUSKESMAS HAUR GADING</h3>
+          <p class="mb-0" style="font-size: 9.5pt;">Desa Palimbang Sari, Kec. Haur Gading, Kabupaten Hulu Sungai Utara</p>
         </div>
+
+        <!-- LOGO KANAN: PUSKESMAS -->
+        <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-puskesmas.png" width="72" height="72" style="object-fit: contain;" alt="Logo Puskesmas">
       </div>
-      <hr style="border: 2px solid #000; opacity: 1; margin-top: 5px; margin-bottom: 15px;">
-      <h4 id="printTitle" class="fw-bold text-uppercase text-center" style="font-size: 14pt;">LAPORAN SURAT</h4>
+      <hr style="border: 2px solid #000; opacity: 1; margin-top: 6px; margin-bottom: 14px;">
+      <h4 id="printTitle" class="fw-bold text-uppercase text-center" style="font-size: 13pt;">LAPORAN SURAT</h4>
       <p id="printSubtitle" class="text-center mb-3 fw-bold"></p>
     </div>
     <div id="tabelHasilCetak"></div>
