@@ -847,6 +847,115 @@
   </div>
 </div>
 
+<!-- MODAL BUAT / CETAK NASKAH SURAT OTOMATIS (SURAT TUGAS & SURAT KETERANGAN) -->
+<div class="modal fade no-print" id="modalBuatNaskah" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold" id="bn_title"><i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Naskah Surat</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bn_jenis">
+
+        <!-- BAGIAN 1: FORM KHUSUS SURAT TUGAS -->
+        <div id="formNaskahTugas" style="display: none;">
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Nomor Surat Tugas</label>
+              <input type="text" id="bnt_noSurat" class="form-control form-control-sm fw-bold bg-light">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Tanggal Ditetapkan</label>
+              <input type="date" id="bnt_tglSurat" class="form-control form-control-sm">
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-bold small">Dasar Surat <span class="text-muted fw-normal">(Opsional — hapus jika tidak menggunakan Dasar)</span></label>
+            <textarea id="bnt_dasar" class="form-control form-control-sm" rows="2" placeholder="Contoh: Surat dari Dinas Kesehatan Kabupaten Hulu Sungai Utara, Nomor: ..., Tanggal: ..., Perihal: ..."></textarea>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-bold small">Pegawai yang Diperintahkan <span class="text-muted fw-normal">(Otomatis tarik NIP, Pangkat/Gol & Jabatan)</span></label>
+            <div id="bnt_listPegawaiContainer" class="border rounded p-2 bg-light" style="max-height: 150px; overflow-y: auto;"></div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-bold small">1. Maksud Perjalanan</label>
+            <textarea id="bnt_maksud" class="form-control form-control-sm" rows="2"></textarea>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">2. Tempat Tujuan</label>
+              <input type="text" id="bnt_tujuan" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">3. Hari / Tanggal Pelaksanaan</label>
+              <input type="text" id="bnt_hariTgl" class="form-control form-control-sm" placeholder="Contoh: Rabu / 21 Oktober 2026">
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: FORM KHUSUS SURAT KELUAR (SURAT KETERANGAN / SURAT UMUM) -->
+        <div id="formNaskahKeluar" style="display: none;">
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Template Naskah</label>
+              <select id="bnk_template" class="form-select form-select-sm" onchange="ubahTemplateKeluar()">
+                <option value="keterangan_sikon">Surat Keterangan (Lupa Absen SIKON / Kegiatan)</option>
+                <option value="keterangan_umum">Surat Keterangan Bebas (Isi Paragraf Sendiri)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Nomor Surat</label>
+              <input type="text" id="bnk_noSurat" class="form-control form-control-sm fw-bold bg-light">
+            </div>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Pilih Pegawai yang Diterangkan</label>
+              <select id="bnk_pegawai" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Tanggal Ditetapkan Surat</label>
+              <input type="date" id="bnk_tglSurat" class="form-control form-control-sm">
+            </div>
+          </div>
+
+          <div id="boxSikonFields" class="p-2 bg-light border rounded mb-2">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label fw-bold small">Tanggal Tidak Absen SIKON</label>
+                <input type="date" id="bnk_tglSikon" class="form-control form-control-sm" onchange="updateTeksKeteranganOtomatis()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold small">Kegiatan pada Hari Tersebut</label>
+                <input type="text" id="bnk_kegiatanSikon" class="form-control form-control-sm" value="Pelayanan KIA di wilayah kerja Puskesmas Haur Gading Kecamatan Haur Gading" onkeyup="updateTeksKeteranganOtomatis()">
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label fw-bold small">Isi Paragraf Keterangan <span class="text-muted fw-normal">(Dapat diedit langsung)</span></label>
+            <textarea id="bnk_isiParagraf" class="form-control form-control-sm" rows="4"></textarea>
+          </div>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small mb-0 mt-2">
+          <i class="bi bi-info-circle-fill me-1"></i> Ruang tanda tangan otomatis disiapkan untuk <b>Kepala Puskesmas Haur Gading</b> (siap untuk TTE QR Code SRIKANDI maupun tanda tangan basah).
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        <button type="button" class="btn btn-success fw-bold" onclick="cetakNaskahSuratResmi()"><i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF Surat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL CETAK LAPORAN -->
 <div class="modal fade no-print" id="modalCetak" tabindex="-1">
   <div class="modal-dialog">
@@ -995,6 +1104,8 @@
   var masterBaganKlasifikasi = [];
   var dataJadwalBulanIni = [];
   var daftarPegawaiMatriks = [];
+  var daftarPegawaiDetail = [];
+  var modalBuatNaskahObj = new bootstrap.Modal(document.getElementById('modalBuatNaskah'));
 
   // =========================================================================
   // 3. LOAD AWAL SAAT HALAMAN DIBUKA
@@ -1044,6 +1155,7 @@
         }
 
         daftarPegawaiMatriks = res.pegawai || [];
+        daftarPegawaiDetail = res.pegawaiDetail || [];
         if (res.pengaturan) applyPengaturanForm(res.pengaturan);
       }
     } catch (err) {
@@ -1155,7 +1267,7 @@
     }).join('');
   }
 
-  function renderTabelKeluar(arr) {
+function renderTabelKeluar(arr) {
     if (!arr || arr.length === 0) { document.getElementById('tb-keluar').innerHTML = '<tr><td colspan="6" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
     document.getElementById('tb-keluar').innerHTML = arr.map(i => {
       let link = i.data[4] ? `<a href="${i.data[4]}" target="_blank" class="btn btn-sm btn-outline-success no-print">Lihat File</a>` : '<span class="badge bg-secondary no-print">Tanpa File</span>';
@@ -1167,7 +1279,12 @@
         <td>${i.data[2]}</td>
         <td><span class="cursor-pointer" title="Klik untuk salin perihal" onclick="salinTeks('${perihalEsc}', 'Perihal')">${i.data[3]} <i class="bi bi-clipboard ms-1 text-muted small"></i></span></td>
         <td class="no-print">${link}</td>
-        <td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratKeluar(${i.rowIndex})">Edit</button></td>
+        <td class="no-print">
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-success" title="Buat / Cetak Naskah Surat" onclick="bukaModalBuatSuratKeluar(${i.rowIndex})"><i class="bi bi-file-earmark-text"></i> Buat Surat</button>
+            <button class="btn btn-warning" onclick="editSuratKeluar(${i.rowIndex})">Edit</button>
+          </div>
+        </td>
       </tr>`;
     }).join('');
   }
@@ -1177,7 +1294,7 @@
     document.getElementById('tb-kir').innerHTML = arr.map(i => `<tr><td><b>${i.data[0]}</b></td><td>${i.data[1]}</td><td>${i.data[2]}</td><td>${i.data[3]}</td><td>${i.data[4]}</td><td>${i.data[5]}</td><td>${i.data[6]}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratKIR(${i.rowIndex})">Edit</button></td></tr>`).join('');
   }
 
-  function renderTabelTugas(arr) {
+function renderTabelTugas(arr) {
     if (!arr || arr.length === 0) { document.getElementById('tb-tugas').innerHTML = '<tr><td colspan="9" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
     document.getElementById('tb-tugas').innerHTML = arr.map(i => {
       let spdBadge = (i.data[6] && i.data[6] !== '-') ? `<span class="badge bg-success">${i.data[6]}</span>` : '<span class="badge bg-secondary">-</span>';
@@ -1193,7 +1310,12 @@
         <td><span class="cursor-pointer" title="Klik untuk salin perihal" onclick="salinTeks('${perihalEsc}', 'Perihal')">${i.data[5]} <i class="bi bi-clipboard ms-1 text-muted small"></i></span></td>
         <td>${spdBadge}</td>
         <td class="no-print">${link}</td>
-        <td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratTugas(${i.rowIndex})">Edit</button></td>
+        <td class="no-print">
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-success" title="Buat / Cetak Surat Tugas" onclick="bukaModalBuatSuratTugas(${i.rowIndex})"><i class="bi bi-file-earmark-text"></i> Buat Surat</button>
+            <button class="btn btn-warning" onclick="editSuratTugas(${i.rowIndex})">Edit</button>
+          </div>
+        </td>
       </tr>`;
     }).join('');
   }
@@ -2037,6 +2159,355 @@
     } else {
       alert("Gagal menghapus: " + res.message);
     }
+  }
+  // =========================================================================
+  // 14. GENERATOR & CETAK NASKAH SURAT RESMI (SURAT TUGAS & SURAT KETERANGAN)
+  // =========================================================================
+  function formatTanggalIndo(dateStr) {
+    if (!dateStr) return '-';
+    let iso = formatDateForInput(dateStr);
+    let parts = iso.split('-');
+    if (parts.length !== 3) return dateStr;
+    const bulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    let d = String(parseInt(parts[2], 10)).padStart(2, '0');
+    let m = bulanIndo[parseInt(parts[1], 10) - 1] || parts[1];
+    return `${d} ${m} ${parts[0]}`;
+  }
+
+  function formatHariTanggalIndo(dateStr) {
+    if (!dateStr) return '-';
+    if (dateStr.includes(' s.d. ')) {
+      let p = dateStr.split(' s.d. ');
+      return `${formatTanggalIndo(p[0])} s.d. ${formatTanggalIndo(p[1])}`;
+    }
+    let iso = formatDateForInput(dateStr);
+    let parts = iso.split('-');
+    if (parts.length !== 3) return dateStr;
+    const hariIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    let dt = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    let namaHari = !isNaN(dt.getTime()) ? hariIndo[dt.getDay()] : '';
+    return namaHari ? `${namaHari} / ${formatTanggalIndo(iso)}` : formatTanggalIndo(iso);
+  }
+
+  function getKepalaPuskesmas() {
+    let kapus = daftarPegawaiDetail.find(p => p.status && p.status.toLowerCase().includes('kepala'));
+    return kapus || {
+      nama: 'Norlaila, SKM, M.AP',
+      nip: '-',
+      pangkat: '-',
+      jabatan: 'Kepala Puskesmas Haur Gading'
+    };
+  }
+
+  function cariDetailPegawaiByNama(namaInput) {
+    let key = String(namaInput || '').toLowerCase().trim();
+    if (!key) return null;
+    // Cocokkan nama lengkap atau potongan nama depan sebelum gelar
+    return daftarPegawaiDetail.find(p => {
+      let pNama = p.nama.toLowerCase();
+      let pDepan = pNama.split(',')[0].trim();
+      return pNama === key || pNama.includes(key) || key.includes(pDepan);
+    }) || { nama: namaInput.trim(), nip: '-', pangkat: '-', jabatan: '-' };
+  }
+
+  function bukaModalBuatSuratTugas(rowIdx) {
+    let item = dataSuratTugas.find(i => i.rowIndex === rowIdx);
+    if (!item) return;
+    let d = item.data;
+
+    document.getElementById('bn_jenis').value = 'tugas';
+    document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Naskah Surat Tugas';
+    document.getElementById('formNaskahTugas').style.display = 'block';
+    document.getElementById('formNaskahKeluar').style.display = 'none';
+
+    document.getElementById('bnt_noSurat').value = d[0] || '';
+    document.getElementById('bnt_tglSurat').value = formatDateForInput(d[1]);
+    document.getElementById('bnt_dasar').value = '';
+    document.getElementById('bnt_maksud').value = d[5] || '';
+    document.getElementById('bnt_tujuan').value = d[4] || '';
+    document.getElementById('bnt_hariTgl').value = formatHariTanggalIndo(d[2]);
+
+    // Pecah nama pegawai (jika dipisah koma) dan cocokkan dengan Master Pegawai
+    let namaList = String(d[3] || '').split(',').map(s => s.trim()).filter(Boolean);
+    let htmlPeg = namaList.map((nm, idx) => {
+      let det = cariDetailPegawaiByNama(nm);
+      return `<div class="border-bottom pb-1 mb-1 small">
+        <b>${idx + 1}. ${det.nama}</b><br>
+        <span class="text-muted">NIP: ${det.nip} | Pangkat/Gol: ${det.pangkat} | Jabatan: ${det.jabatan}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('bnt_listPegawaiContainer').innerHTML = htmlPeg || '<span class="text-muted small">Tidak ada nama pegawai.</span>';
+
+    modalBuatNaskahObj.show();
+  }
+
+  function bukaModalBuatSuratKeluar(rowIdx) {
+    let item = dataSuratKeluar.find(i => i.rowIndex === rowIdx);
+    if (!item) return;
+    let d = item.data;
+
+    document.getElementById('bn_jenis').value = 'keluar';
+    document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Surat Keterangan';
+    document.getElementById('formNaskahTugas').style.display = 'none';
+    document.getElementById('formNaskahKeluar').style.display = 'block';
+
+    document.getElementById('bnk_noSurat').value = d[0] || '';
+    document.getElementById('bnk_tglSurat').value = formatDateForInput(d[1]);
+    document.getElementById('bnk_tglSikon').value = formatDateForInput(d[1]);
+
+    // Isi dropdown pilihan pegawai dari master
+    let selPeg = document.getElementById('bnk_pegawai');
+    selPeg.innerHTML = daftarPegawaiDetail.map((p, idx) => `<option value="${idx}">${p.nama} (${p.jabatan})</option>`).join('');
+
+    // Otomatis pilih pegawai jika namanya disebut di kolom Tujuan/Perihal
+    let teksGabung = (String(d[2]) + ' ' + String(d[3])).toLowerCase();
+    let foundIdx = daftarPegawaiDetail.findIndex(p => teksGabung.includes(p.nama.split(',')[0].toLowerCase().trim()));
+    if (foundIdx >= 0) selPeg.value = foundIdx;
+
+    document.getElementById('bnk_template').value = 'keterangan_sikon';
+    ubahTemplateKeluar();
+    modalBuatNaskahObj.show();
+  }
+
+  function ubahTemplateKeluar() {
+    let tpl = document.getElementById('bnk_template').value;
+    let boxSikon = document.getElementById('boxSikonFields');
+    if (tpl === 'keterangan_sikon') {
+      boxSikon.style.display = 'block';
+      updateTeksKeteranganOtomatis();
+    } else {
+      boxSikon.style.display = 'none';
+      document.getElementById('bnk_isiParagraf').value = 'Menerangkan bahwa yang bersangkutan benar merupakan pegawai aktif pada UPT Puskesmas Haur Gading Kecamatan Haur Gading Kabupaten Hulu Sungai Utara.';
+    }
+  }
+
+  function updateTeksKeteranganOtomatis() {
+    let tglIso = document.getElementById('bnk_tglSikon').value;
+    let kegiatan = document.getElementById('bnk_kegiatanSikon').value || 'Pelayanan di wilayah kerja Puskesmas Haur Gading';
+    let hariTgl = formatHariTanggalIndo(tglIso).replace(' / ', ' tanggal ');
+    document.getElementById('bnk_isiParagraf').value = `Menerangkan bahwa yang bersangkutan pada hari ${hariTgl}, lupa melakukan Absensi di Aplikasi SIKON Kabupaten Hulu Sungai Utara dan hari tersebut yang bersangkutan benar masuk kerja dengan kegiatan ${kegiatan}.`;
+  }
+
+  function cetakNaskahSuratResmi() {
+    let jenis = document.getElementById('bn_jenis').value;
+    let kapus = getKepalaPuskesmas();
+    let isiBodyHtml = '';
+
+    if (jenis === 'tugas') {
+      let noSurat = document.getElementById('bnt_noSurat').value;
+      let tglSurat = formatTanggalIndo(document.getElementById('bnt_tglSurat').value);
+      let dasar = document.getElementById('bnt_dasar').value.trim();
+      let maksud = document.getElementById('bnt_maksud').value;
+      let tujuan = document.getElementById('bnt_tujuan').value;
+      let hariTgl = document.getElementById('bnt_hariTgl').value;
+
+      // Ambil daftar pegawai dari input data asli
+      let rawItem = dataSuratTugas.find(i => i.data[0] === noSurat);
+      let namaList = rawItem ? String(rawItem.data[3] || '').split(',').map(s => s.trim()).filter(Boolean) : [];
+
+      let pegawaiRowsHtml = namaList.map((nm, idx) => {
+        let det = cariDetailPegawaiByNama(nm);
+        return `
+          <tr>
+            <td style="width: 24px; vertical-align: top;">${idx + 1}.</td>
+            <td style="width: 120px; vertical-align: top;">Nama</td>
+            <td style="width: 12px; vertical-align: top;">:</td>
+            <td style="vertical-align: top; font-weight: bold;">${det.nama}</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>NIP</td>
+            <td>:</td>
+            <td>${det.nip}</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>Pangkat/gol</td>
+            <td>:</td>
+            <td>${det.pangkat}</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td style="padding-bottom: 10px;">Jabatan</td>
+            <td style="padding-bottom: 10px;">:</td>
+            <td style="padding-bottom: 10px;">${det.jabatan}</td>
+          </tr>`;
+      }).join('');
+
+      let blokDasarHtml = dasar ? `
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+          <tr>
+            <td style="width: 110px; vertical-align: top;">Dasar</td>
+            <td style="width: 15px; vertical-align: top;">:</td>
+            <td style="text-align: justify; vertical-align: top;">${dasar}</td>
+          </tr>
+        </table>` : '';
+
+      isiBodyHtml = `
+        <div style="text-align: center; margin-bottom: 18px;">
+          <div style="font-weight: bold; font-size: 13pt; text-decoration: underline;">SURAT TUGAS</div>
+          <div style="font-size: 11.5pt;">NOMOR : ${noSurat}</div>
+        </div>
+
+        ${blokDasarHtml}
+
+        <div style="text-align: center; font-weight: bold; margin: 14px 0 12px 0;">MEMERINTAHKAN:</div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+          <tr>
+            <td style="width: 110px; vertical-align: top;">Kepada</td>
+            <td style="width: 15px; vertical-align: top;">:</td>
+            <td style="vertical-align: top;">
+              <table style="width: 100%; border-collapse: collapse;">
+                ${pegawaiRowsHtml}
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top; padding-top: 6px;">Untuk</td>
+            <td style="vertical-align: top; padding-top: 6px;">:</td>
+            <td style="vertical-align: top; padding-top: 6px;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="width: 24px; vertical-align: top;">1.</td>
+                  <td style="width: 145px; vertical-align: top;">Maksud Perjalanan</td>
+                  <td style="width: 12px; vertical-align: top;">:</td>
+                  <td style="text-align: justify; vertical-align: top; padding-bottom: 6px;">${maksud}</td>
+                </tr>
+                <tr>
+                  <td style="vertical-align: top;">2.</td>
+                  <td style="vertical-align: top;">Tempat Tujuan</td>
+                  <td style="vertical-align: top;">:</td>
+                  <td style="vertical-align: top; padding-bottom: 6px;">${tujuan}</td>
+                </tr>
+                <tr>
+                  <td style="vertical-align: top;">3.</td>
+                  <td style="vertical-align: top;">Hari / Tanggal</td>
+                  <td style="vertical-align: top;">:</td>
+                  <td style="vertical-align: top;">${hariTgl}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <div style="margin-top: 28px; display: flex; justify-content: flex-end;">
+          <div style="width: 290px;">
+            <div>Haur Gading, ${tglSurat}</div>
+            <div>Kepala Puskesmas Haur Gading</div>
+            <div style="height: 75px;"></div>
+            <div style="font-weight: bold; text-decoration: underline;">${kapus.nama}</div>
+            <div>${kapus.pangkat}</div>
+            <div>NIP. ${kapus.nip}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      // SURAT KETERANGAN (SESUAI CONTOH SURAT KETERANGAN SIKON)
+      let noSurat = document.getElementById('bnk_noSurat').value;
+      let tglSurat = formatTanggalIndo(document.getElementById('bnk_tglSurat').value);
+      let pegIdx = parseInt(document.getElementById('bnk_pegawai').value, 10);
+      let peg = daftarPegawaiDetail[pegIdx] || { nama: '-', nip: '-', pangkat: '-', jabatan: '-' };
+      let isiParagraf = document.getElementById('bnk_isiParagraf').value;
+
+      isiBodyHtml = `
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div style="font-weight: bold; font-size: 13pt; text-decoration: underline;">SURAT KETERANGAN</div>
+          <div style="font-size: 11.5pt;">Nomor : ${noSurat}</div>
+        </div>
+
+        <p style="margin-bottom: 10px;">Saya yang bertanda tangan di bawah ini :</p>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; margin-left: 10px;">
+          <tr><td style="width: 140px; padding: 2px 0;">Nama</td><td style="width: 15px;">:</td><td style="font-weight: bold;">${kapus.nama}</td></tr>
+          <tr><td style="padding: 2px 0;">NIP</td><td>:</td><td>${kapus.nip}</td></tr>
+          <tr><td style="padding: 2px 0;">Pangkat/Gol.</td><td>:</td><td>${kapus.pangkat}</td></tr>
+          <tr><td style="padding: 2px 0;">Jabatan</td><td>:</td><td>${kapus.jabatan}</td></tr>
+        </table>
+
+        <p style="margin-bottom: 10px;">Dengan ini menyatakan bahwa :</p>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; margin-left: 10px;">
+          <tr><td style="width: 140px; padding: 2px 0;">Nama</td><td style="width: 15px;">:</td><td style="font-weight: bold;">${peg.nama}</td></tr>
+          <tr><td style="padding: 2px 0;">NIP</td><td>:</td><td>${peg.nip}</td></tr>
+          <tr><td style="padding: 2px 0;">Pangkat/Gol.</td><td>:</td><td>${peg.pangkat}</td></tr>
+          <tr><td style="padding: 2px 0;">Jabatan</td><td>:</td><td>${peg.jabatan}</td></tr>
+        </table>
+
+        <p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">${isiParagraf}</p>
+
+        <p style="text-align: justify; line-height: 1.6; margin-bottom: 24px;">Demikian surat keterangan ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.</p>
+
+        <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+          <div style="width: 300px;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
+              <tr><td style="width: 115px;">Ditetapkan</td><td style="width: 12px;">:</td><td>Haur Gading</td></tr>
+              <tr><td>Pada Tanggal</td><td>:</td><td>${tglSurat}</td></tr>
+            </table>
+            <div style="font-weight: bold;">Kepala Puskesmas Haur Gading</div>
+            <div style="font-weight: bold;">Kabupaten Hulu Sungai Utara,</div>
+            <div style="height: 75px;"></div>
+            <div style="font-weight: bold; text-decoration: underline;">${kapus.nama}</div>
+            <div>${kapus.pangkat}</div>
+            <div>NIP. ${kapus.nip}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    let printWindow = window.open('', '_blank', 'width=900,height=1000');
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Cetak Naskah Surat - Puskesmas Haur Gading</title>
+        <style>
+          @page { size: A4 portrait; margin: 18mm 20mm 18mm 22mm; }
+          body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11.5pt;
+            color: #000;
+            line-height: 1.45;
+            margin: 0;
+            padding: 0;
+          }
+          .kop-surat {
+            display: flex;
+            align-items: center;
+            border-bottom: 3px solid #000;
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+          }
+          .kop-teks {
+            flex: 1;
+            text-align: center;
+            padding-right: 20px;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="kop-surat">
+          <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-hsu.png" width="68" height="78" style="object-fit: contain; margin-right: 12px;">
+          <div class="kop-teks">
+            <div style="font-size: 13.5pt; font-weight: bold; letter-spacing: 0.3px;">PEMERINTAH KABUPATEN HULU SUNGAI UTARA</div>
+            <div style="font-size: 13pt; font-weight: bold;">DINAS KESEHATAN</div>
+            <div style="font-size: 16pt; font-weight: bold; letter-spacing: 0.5px;">PUSKESMAS HAUR GADING</div>
+            <div style="font-size: 9.5pt;">JL. KH. M. Janawi RT. IV Desa Palimbang Sari, Kec. Haur Gading 71471</div>
+            <div style="font-size: 9.5pt;">Telepon (0527) 6066591, Pos-el puskesmas.haurgading@gmail.com</div>
+          </div>
+        </div>
+
+        ${isiBodyHtml}
+
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              window.print();
+            }, 500);
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
   }
 </script>
 </body>
