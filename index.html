@@ -1388,31 +1388,51 @@ async function openModalTambahTugas() {
     renderCheckboxPegawaiTugas('');
     modalTugasObj.show();
 
-    // 1. Hitung angka tertinggi dari Pengaturan dan seluruh data Surat Tugas (Kolom No. Surat & Kolom No. SPD)
     let baseCfg = parseInt(document.getElementById('cfg_NO_URUT_TUGAS')?.value || '0', 10) || 0;
     let maxUrut = baseCfg;
 
-    (dataSuratTugas || []).forEach(item => {
-      // Cek angka tengah pada No. Surat (misal: 800.1.11.1/702/PKM-HG/2026 -> 702)
-      let parts = String(item.data[0] || '').split('/');
-      if (parts.length >= 2) {
+    function ekstrakAngkaTerbesar(teks) {
+      let s = String(teks || '').trim();
+      if (!s || s === '-') return 0;
+      let parts = s.split('/');
+      // Jika formatnya KODE/NOMOR/PKM/TAHUN (misal 800.1.11.1/701/PKM-HG/2026), ambil bagian ke-2
+      if (parts.length >= 3) {
         let n = parseInt(parts[1], 10);
-        if (!isNaN(n) && n > maxUrut) maxUrut = n;
+        return isNaN(n) ? 0 : n;
       }
-      // Cek juga angka tertinggi di kolom No. SPD (indeks 6)
-      let spd = String(item.data[6] || '');
-      if (spd && spd !== '-') {
-        let mSpd = spd.match(/\d+/g);
-        if (mSpd) {
-          mSpd.forEach(x => {
-            let ns = parseInt(x, 10);
-            if (!isNaN(ns) && ns > maxUrut) maxUrut = ns;
-          });
-        }
+      // Jika tidak pakai '/', ambil angka terbesar di dalam teks (misal "701" atau "Nufi (702); Angga (703)")
+      let semuaAngka = s.match(/\d+/g);
+      if (!semuaAngka) return 0;
+      let maks = 0;
+      semuaAngka.forEach(a => {
+        let num = parseInt(a, 10);
+        // Abaikan angka tahun (misal 2026) jika ada
+        if (!isNaN(num) && num !== new Date().getFullYear() && num > maks) maks = num;
+      });
+      return maks;
+    }
+
+    // 1. Cek dari dataSuratTugas
+    (dataSuratTugas || []).forEach(item => {
+      let nSurat = ekstrakAngkaTerbesar(item.data[0]);
+      if (nSurat > maxUrut) maxUrut = nSurat;
+
+      let nSpd = ekstrakAngkaTerbesar(item.data[6]);
+      if (nSpd > maxUrut) maxUrut = nSpd;
+    });
+
+    // 2. Cek juga langsung dari baris tabel #tb-tugas di layar
+    document.querySelectorAll('#tb-tugas tr').forEach(tr => {
+      let cols = tr.querySelectorAll('td');
+      if (cols.length >= 7) {
+        let nSurat = ekstrakAngkaTerbesar(cols[0].innerText);
+        if (nSurat > maxUrut) maxUrut = nSurat;
+
+        let nSpd = ekstrakAngkaTerbesar(cols[6].innerText);
+        if (nSpd > maxUrut) maxUrut = nSpd;
       }
     });
 
-    // 2. Langsung tampilkan nomor berikutnya di layar (misal 702 + 1 = 703)
     let kodePkm = document.getElementById('cfg_KODE_PUSKESMAS')?.value || 'PKM-HG';
     let tahun = new Date().getFullYear();
     let nextFormatted = ("000" + (maxUrut + 1)).slice(-3);
