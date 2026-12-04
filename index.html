@@ -1440,7 +1440,7 @@ function renderTabelTugas(arr) {
 
     document.getElementById('tug_namaPegawai').value = d[3];
     document.getElementById('tug_cariPegawai').value = '';
-    renderCheckboxPegawaiTugas(item.data[3]);
+    renderCheckboxPegawaiTugas(d[3]);
     document.getElementById('tug_tujuan').value = d[4];
     document.getElementById('tug_perihal').value = d[5];
     document.getElementById('tug_pakaiSPD').checked = (d[6] && d[6] !== '-');
