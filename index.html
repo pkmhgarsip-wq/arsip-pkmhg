@@ -1390,14 +1390,37 @@ async function openModalTambahTugas() {
     renderCheckboxPegawaiTugas('');
     modalTugasObj.show();
 
+    // Hitung angka tertinggi dari data tabel yang sudah tampil di layar (No. Surat & No. SPD)
+    let maxLokal = 0;
+    (dataSuratTugas || []).forEach(item => {
+      let parts = String(item.data[0] || '').split('/');
+      if (parts.length >= 2) {
+        let n = parseInt(parts[1], 10);
+        if (!isNaN(n) && n > maxLokal) maxLokal = n;
+      }
+      let spd = String(item.data[6] || '');
+      if (spd && spd !== '-') {
+        let mSpd = spd.match(/\d+/g);
+        if (mSpd) mSpd.forEach(x => { let ns = parseInt(x, 10); if (!isNaN(ns) && ns > maxLokal) maxLokal = ns; });
+      }
+    });
+
     const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Tugas', _t: Date.now() });
     if (res.status === 'success') {
-      document.getElementById('tug_noSurat').value = res.nomor;
+      let serverParts = String(res.nomor || '').split('/');
+      let serverNum = serverParts.length >= 2 ? parseInt(serverParts[1], 10) : 0;
+      if (maxLokal >= serverNum && serverParts.length >= 4) {
+        serverParts[1] = ("000" + (maxLokal + 1)).slice(-3);
+        document.getElementById('tug_noSurat').value = serverParts.join('/');
+      } else {
+        document.getElementById('tug_noSurat').value = res.nomor;
+      }
     }
   }
 
   async function onSelectKodeKlasifikasi(val) {
     if (!val) return;
+
     const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Keluar', kode: val.split(' - ')[0].trim() });
     if (res.status === 'success' && document.getElementById('k_noSurat')) {
       document.getElementById('k_noSurat').value = res.nomor;
