@@ -1020,20 +1020,11 @@
             </div>
           </div>
 
-          <div class="p-2 bg-light border rounded mb-2">
+        <div class="p-2 bg-light border rounded mb-2">
             <div class="fw-bold small text-success mb-1">Hasil Pemeriksaan & Keperluan</div>
-            <div class="row g-2 mb-2">
-              <div class="col-md-4">
-                <label class="form-label small mb-0">Status Kesehatan</label>
-                <select id="bnkir_status" class="form-select form-select-sm fw-bold">
-                  <option value="BAIK">BAIK KESEHATANNYA</option>
-                  <option value="KURANG BAIK">KURANG BAIK KESEHATANNYA</option>
-                </select>
-              </div>
-              <div class="col-md-8">
-                <label class="form-label small mb-0">Keperluan</label>
-                <input type="text" id="bnkir_keperluan" class="form-control form-control-sm">
-              </div>
+            <div class="mb-2">
+              <label class="form-label small mb-0">Keperluan</label>
+              <input type="text" id="bnkir_keperluan" class="form-control form-control-sm">
             </div>
             <div class="row g-2">
               <div class="col-6 col-md-2">
@@ -1064,7 +1055,6 @@
               </div>
             </div>
           </div>
-        </div>
         
         <div class="alert alert-info py-2 px-3 small mb-0 mt-2">
           <i class="bi bi-info-circle-fill me-1"></i> Ruang tanda tangan otomatis disiapkan untuk <b>Kepala Puskesmas Haur Gading</b> (siap untuk TTE QR Code SRIKANDI maupun tanda tangan basah).
@@ -2410,7 +2400,6 @@ async function openModalTambahTugas() {
     document.getElementById('bnkir_pekerjaan').value = '-';
     document.getElementById('bnkir_alamat').value = d[4] || '';
     document.getElementById('bnkir_tglSurat').value = formatDateForInput(d[5]);
-    document.getElementById('bnkir_status').value = 'BAIK';
     document.getElementById('bnkir_keperluan').value = d[6] || '';
     document.getElementById('bnkir_bb').value = '';
     document.getElementById('bnkir_tb').value = '';
@@ -2642,11 +2631,7 @@ function cetakNaskahSuratResmi() {
       let pekerjaan = document.getElementById('bnkir_pekerjaan').value || '-';
       let alamat = document.getElementById('bnkir_alamat').value.replace(/\n/g, '<br>');
 
-      let statusKes = document.getElementById('bnkir_status').value;
-      let statusHtml = statusKes === 'BAIK'
-        ? `<b><i><u>BAIK</u> / <del>KURANG BAIK</del> <u>KESEHATANNYA</u></i></b>`
-        : `<b><i><del>BAIK</del> / <u>KURANG BAIK KESEHATANNYA</u></i></b>`;
-
+      let statusHtml = `<b><i><u>BAIK / KURANG BAIK KESEHATANNYA</u></i></b>`;
       let keperluan = document.getElementById('bnkir_keperluan').value;
       let bb = document.getElementById('bnkir_bb').value || '-';
       let tb = document.getElementById('bnkir_tb').value || '-';
