@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arsip-pkm-hg-v11';
+const CACHE_NAME = 'arsip-pkm-hg-v12';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
