@@ -1379,13 +1379,21 @@ function renderTabelTugas(arr) {
     if (resNo.status === 'success') document.getElementById('kir_noSurat').value = resNo.nomor;
   }
 
-  async function openModalTambahTugas() {
-    document.getElementById('formTugas').reset(); document.getElementById('tug_rowIndex').value = '';
+async function openModalTugas() {
+    document.getElementById('formTugas').reset();
+    document.getElementById('tug_rowIndex').value = '';
+    document.getElementById('tug_existingLink').value = '';
+    document.getElementById('tug_title').innerText = 'Form Surat Tugas';
+    document.getElementById('tug_noSurat').value = 'Memuat nomor...';
+    document.getElementById('tug_tglSurat').value = new Date().toISOString().split('T')[0];
     document.getElementById('tug_cariPegawai').value = '';
     renderCheckboxPegawaiTugas('');
-    document.getElementById('tug_noSurat').value = 'Memuat nomor...'; modalTugasObj.show();
+    modalTugasObj.show();
+
     const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Tugas' });
-    if (res.status === 'success') document.getElementById('tug_noSurat').value = res.nomor;
+    if (res.status === 'success') {
+      document.getElementById('tug_noSurat').value = res.nomor;
+    }
   }
 
   async function onSelectKodeKlasifikasi(val) {
