@@ -2174,10 +2174,10 @@ function renderTabelTugas(arr) {
       alert("Gagal menghapus: " + res.message);
     }
   }
-  // =========================================================================
+// =========================================================================
   // 14. GENERATOR & CETAK NASKAH SURAT RESMI (SURAT TUGAS & SURAT KETERANGAN)
   // =========================================================================
-function parseTanggalKeISO(dateStr) {
+  function parseTanggalKeISO(dateStr) {
     if (!dateStr) return '';
     let s = String(dateStr).trim();
     // Jika sudah YYYY-MM-DD (dari <input type="date">)
@@ -2203,18 +2203,35 @@ function parseTanggalKeISO(dateStr) {
     return `${d} ${m} ${parts[0]}`;
   }
 
+  function getNamaHariIndo(isoStr) {
+    let parts = String(isoStr || '').split('-');
+    if (parts.length !== 3) return '';
+    const hariIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    let dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    return !isNaN(dt.getTime()) ? hariIndo[dt.getDay()] : '';
+  }
+
   function formatHariTanggalIndo(dateStr) {
     if (!dateStr) return '-';
     if (dateStr.includes(' s.d. ')) {
       let p = dateStr.split(' s.d. ');
-      return `${formatTanggalIndo(p[0])} s.d. ${formatTanggalIndo(p[1])}`;
+      let iso1 = parseTanggalKeISO(p[0]);
+      let iso2 = parseTanggalKeISO(p[1]);
+      let hari1 = getNamaHariIndo(iso1);
+      let hari2 = getNamaHariIndo(iso2);
+
+      // Jika tanggal mulai dan selesai sama, tampilkan 1 hari saja
+      if (iso1 === iso2) {
+        return hari1 ? `${hari1} / ${formatTanggalIndo(iso1)}` : formatTanggalIndo(iso1);
+      }
+
+      let teksHari = (hari1 && hari2) ? `${hari1} s.d. ${hari2}` : (hari1 || hari2);
+      let teksTgl = `${formatTanggalIndo(iso1)} s.d. ${formatTanggalIndo(iso2)}`;
+      return teksHari ? `${teksHari} / ${teksTgl}` : teksTgl;
     }
+
     let iso = parseTanggalKeISO(dateStr);
-    let parts = iso.split('-');
-    if (parts.length !== 3) return dateStr;
-    const hariIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    let dt = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-    let namaHari = !isNaN(dt.getTime()) ? hariIndo[dt.getDay()] : '';
+    let namaHari = getNamaHariIndo(iso);
     return namaHari ? `${namaHari} / ${formatTanggalIndo(iso)}` : formatTanggalIndo(iso);
   }
 
