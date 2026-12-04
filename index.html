@@ -1390,7 +1390,7 @@ async function openModalTambahTugas() {
     renderCheckboxPegawaiTugas('');
     modalTugasObj.show();
 
-    const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Tugas' });
+    const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Tugas', _t: Date.now() });
     if (res.status === 'success') {
       document.getElementById('tug_noSurat').value = res.nomor;
     }
