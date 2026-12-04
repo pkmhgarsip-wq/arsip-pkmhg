@@ -2300,7 +2300,7 @@ function renderTabelTugas(arr) {
     document.getElementById('bnk_isiParagraf').value = `Menerangkan bahwa yang bersangkutan pada hari ${hariTgl}, lupa melakukan Absensi di Aplikasi SIKON Kabupaten Hulu Sungai Utara dan hari tersebut yang bersangkutan benar masuk kerja dengan kegiatan ${kegiatan}.`;
   }
 
-  function cetakNaskahSuratResmi() {
+ function cetakNaskahSuratResmi() {
     let jenis = document.getElementById('bn_jenis').value;
     let kapus = getKepalaPuskesmas();
     let isiBodyHtml = '';
@@ -2313,8 +2313,6 @@ function renderTabelTugas(arr) {
       let tujuan = document.getElementById('bnt_tujuan').value;
       let hariTgl = document.getElementById('bnt_hariTgl').value;
 
-      // Ambil daftar pegawai dari input data asli
-      let rawItem = dataSuratTugas.find(i => i.data[0] === noSurat);
       // Ambil daftar pegawai dari input data asli
       let rawItem = dataSuratTugas.find(i => i.data[0] === noSurat);
       let namaList = rawItem ? pecahDaftarPegawaiTugas(rawItem.data[3]) : [];
@@ -2523,7 +2521,6 @@ function renderTabelTugas(arr) {
     `);
     printWindow.document.close();
   }
-
   // =========================================================================
   // 15. PILIH MULTI-PEGAWAI OTOMATIS DI FORM SURAT TUGAS
   // =========================================================================
