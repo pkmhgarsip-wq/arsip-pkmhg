@@ -830,7 +830,15 @@
               <div class="col-6"><small class="text-muted d-block">Tgl Selesai (Opsional)</small><input type="date" id="tug_tglSelesai" name="tglSelesai" class="form-control"></div>
             </div>
           </div>
-          <div class="mb-2"><label class="form-label">Nama Pegawai / Petugas</label><input type="text" id="tug_namaPegawai" name="namaPegawai" class="form-control" placeholder="Pisahkan dengan koma jika > 1 orang" required></div>
+          <div class="mb-2 p-2 bg-light border rounded">
+            <label class="form-label fw-bold text-success mb-1"><i class="bi bi-people-fill"></i> Pilih Pegawai / Petugas</label>
+            <input type="text" id="tug_cariPegawai" class="form-control form-control-sm mb-1" placeholder="Ketik nama pegawai untuk memfilter..." oninput="filterCheckboxPegawaiTugas(this.value)">
+            <div id="tug_listCheckboxPegawai" class="border rounded bg-white p-2 mb-2" style="max-height: 145px; overflow-y: auto;">
+              <small class="text-muted">Memuat daftar pegawai...</small>
+            </div>
+            <label class="form-label small text-muted mb-1">Pegawai Terpilih (Otomatis terisi & dapat diedit jika perlu):</label>
+            <input type="text" id="tug_namaPegawai" name="namaPegawai" class="form-control form-control-sm fw-bold" placeholder="Centang nama pegawai di atas..." required>
+          </div>
           <div class="mb-3 p-2 bg-light border rounded">
             <div class="form-check form-switch">
               <input class="form-check-input" type="checkbox" id="tug_pakaiSPD" name="pakaiSPD">
@@ -1371,6 +1379,8 @@ function renderTabelTugas(arr) {
 
   async function openModalTambahTugas() {
     document.getElementById('formTugas').reset(); document.getElementById('tug_rowIndex').value = '';
+    document.getElementById('tug_cariPegawai').value = '';
+    renderCheckboxPegawaiTugas('');
     document.getElementById('tug_noSurat').value = 'Memuat nomor...'; modalTugasObj.show();
     const res = await apiGet({ action: 'getNextNomor', jenis: 'Surat Tugas' });
     if (res.status === 'success') document.getElementById('tug_noSurat').value = res.nomor;
@@ -1429,6 +1439,8 @@ function renderTabelTugas(arr) {
     }
 
     document.getElementById('tug_namaPegawai').value = d[3];
+    document.getElementById('tug_cariPegawai').value = '';
+    renderCheckboxPegawaiTugas(item.data[3]);
     document.getElementById('tug_tujuan').value = d[4];
     document.getElementById('tug_perihal').value = d[5];
     document.getElementById('tug_pakaiSPD').checked = (d[6] && d[6] !== '-');
@@ -2508,6 +2520,52 @@ function renderTabelTugas(arr) {
       </html>
     `);
     printWindow.document.close();
+  }
+
+  // =========================================================================
+  // 15. PILIH MULTI-PEGAWAI OTOMATIS DI FORM SURAT TUGAS
+  // =========================================================================
+  function renderCheckboxPegawaiTugas(selectedStr = '') {
+    const container = document.getElementById('tug_listCheckboxPegawai');
+    if (!container) return;
+
+    const listPeg = (daftarPegawaiDetail && daftarPegawaiDetail.length > 0)
+      ? daftarPegawaiDetail.map(p => p.nama)
+      : (daftarPegawaiMatriks || []);
+
+    if (listPeg.length === 0) {
+      container.innerHTML = '<small class="text-danger">Daftar pegawai belum dimuat.</small>';
+      return;
+    }
+
+    const selectedArr = String(selectedStr || '')
+      .split(',')
+      .map(s => s.trim().toLowerCase())
+      .filter(Boolean);
+
+    container.innerHTML = listPeg.map((nama, idx) => {
+      const isChecked = selectedArr.some(sel => nama.toLowerCase() === sel || nama.toLowerCase().includes(sel));
+      const namaEsc = nama.replace(/"/g, '&quot;');
+      return `
+        <div class="form-check tug-pegawai-item" data-nama="${nama.toLowerCase()}">
+          <input class="form-check-input tug-cb-pegawai" type="checkbox" value="${namaEsc}" id="tug_cb_${idx}" ${isChecked ? 'checked' : ''} onchange="syncPegawaiTugasTerpilih()">
+          <label class="form-check-label small" for="tug_cb_${idx}">${nama}</label>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterCheckboxPegawaiTugas(keyword) {
+    const q = String(keyword || '').toLowerCase().trim();
+    document.querySelectorAll('.tug-pegawai-item').forEach(el => {
+      const nama = el.getAttribute('data-nama') || '';
+      el.style.display = nama.includes(q) ? '' : 'none';
+    });
+  }
+
+  function syncPegawaiTugasTerpilih() {
+    const checked = Array.from(document.querySelectorAll('.tug-cb-pegawai:checked')).map(cb => cb.value);
+    document.getElementById('tug_namaPegawai').value = checked.join(', ');
   }
 </script>
 </body>
