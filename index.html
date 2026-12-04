@@ -954,6 +954,118 @@
           </div>
         </div>
 
+        <!-- BAGIAN 3: FORM KHUSUS SURAT KIR SEHAT -->
+        <div id="formNaskahKIR" style="display: none;">
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Dokter Penanda Tangan</label>
+              <select id="bnkir_dokter" class="form-select form-select-sm fw-bold border-success" onchange="ubahDokterKIR()">
+                <option value="nonni">dr. Nonni Dwi Amarita</option>
+                <option value="yenny">dr. Yenny Kusuma Dewi</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Nomor Surat KIR</label>
+              <input type="text" id="bnkir_noSurat" class="form-control form-control-sm fw-bold bg-light">
+            </div>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-md-8">
+              <label class="form-label fw-bold small">Nomor SIP Dokter</label>
+              <input type="text" id="bnkir_noSip" class="form-control form-control-sm bg-light">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small">NIP Dokter <span class="text-muted fw-normal">(Kosongkan jika Non-ASN)</span></label>
+              <input type="text" id="bnkir_nipDokter" class="form-control form-control-sm bg-light">
+            </div>
+          </div>
+
+          <div class="p-2 bg-light border rounded mb-2">
+            <div class="fw-bold small text-success mb-1">Identitas Pemohon / Pasien</div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label small mb-0">Nama Lengkap</label>
+                <input type="text" id="bnkir_nama" class="form-control form-control-sm fw-bold">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small mb-0">Tempat Lahir</label>
+                <input type="text" id="bnkir_tempatLahir" class="form-control form-control-sm" placeholder="Contoh: Amuntai">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small mb-0">Tanggal Lahir</label>
+                <input type="date" id="bnkir_tglLahir" class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Jenis Kelamin</label>
+                <select id="bnkir_jk" class="form-select form-select-sm">
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Pekerjaan</label>
+                <input type="text" id="bnkir_pekerjaan" class="form-control form-control-sm" value="-">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Tanggal Dikeluarkan</label>
+                <input type="date" id="bnkir_tglSurat" class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="mb-0">
+              <label class="form-label small mb-0">Alamat Lengkap</label>
+              <textarea id="bnkir_alamat" class="form-control form-control-sm" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="p-2 bg-light border rounded mb-2">
+            <div class="fw-bold small text-success mb-1">Hasil Pemeriksaan & Keperluan</div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Status Kesehatan</label>
+                <select id="bnkir_status" class="form-select form-select-sm fw-bold">
+                  <option value="BAIK">BAIK KESEHATANNYA</option>
+                  <option value="KURANG BAIK">KURANG BAIK KESEHATANNYA</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label small mb-0">Keperluan</label>
+                <input type="text" id="bnkir_keperluan" class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6 col-md-2">
+                <label class="form-label small mb-0">BB (Kg)</label>
+                <input type="text" id="bnkir_bb" class="form-control form-control-sm" placeholder="56,8">
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label small mb-0">TB (Cm)</label>
+                <input type="text" id="bnkir_tb" class="form-control form-control-sm" placeholder="154,5">
+              </div>
+              <div class="col-4 col-md-2">
+                <label class="form-label small mb-0">LP (Cm)</label>
+                <input type="text" id="bnkir_lp" class="form-control form-control-sm" placeholder="80">
+              </div>
+              <div class="col-4 col-md-3">
+                <label class="form-label small mb-0">Gol. Darah</label>
+                <select id="bnkir_goldar" class="form-select form-select-sm">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O">O</option>
+                  <option value="-">-</option>
+                </select>
+              </div>
+              <div class="col-4 col-md-3">
+                <label class="form-label small mb-0">Tekanan Darah</label>
+                <input type="text" id="bnkir_td" class="form-control form-control-sm" placeholder="120 / 80">
+              </div>
+            </div>
+          </div>
+        </div>
+        
         <div class="alert alert-info py-2 px-3 small mb-0 mt-2">
           <i class="bi bi-info-circle-fill me-1"></i> Ruang tanda tangan otomatis disiapkan untuk <b>Kepala Puskesmas Haur Gading</b> (siap untuk TTE QR Code SRIKANDI maupun tanda tangan basah).
         </div>
@@ -1299,9 +1411,23 @@ function renderTabelKeluar(arr) {
     }).join('');
   }
 
-  function renderTabelKIR(arr) {
+function renderTabelKIR(arr) {
     if (!arr || arr.length === 0) { document.getElementById('tb-kir').innerHTML = '<tr><td colspan="8" class="text-center">Kosong / Tidak ada data bulan ini</td></tr>'; return; }
-    document.getElementById('tb-kir').innerHTML = arr.map(i => `<tr><td><b>${i.data[0]}</b></td><td>${i.data[1]}</td><td>${i.data[2]}</td><td>${i.data[3]}</td><td>${i.data[4]}</td><td>${i.data[5]}</td><td>${i.data[6]}</td><td class="no-print"><button class="btn btn-sm btn-warning" onclick="editSuratKIR(${i.rowIndex})">Edit</button></td></tr>`).join('');
+    document.getElementById('tb-kir').innerHTML = arr.map(i => `<tr>
+      <td><b>${i.data[0]}</b></td>
+      <td>${i.data[1]}</td>
+      <td>${i.data[2]}</td>
+      <td>${i.data[3]}</td>
+      <td>${i.data[4]}</td>
+      <td>${i.data[5]}</td>
+      <td>${i.data[6]}</td>
+      <td class="no-print">
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-success" title="Buat / Cetak Surat KIR" onclick="bukaModalBuatSuratKIR(${i.rowIndex})"><i class="bi bi-file-earmark-text"></i> Buat Surat</button>
+          <button class="btn btn-warning" onclick="editSuratKIR(${i.rowIndex})">Edit</button>
+        </div>
+      </td>
+    </tr>`).join('');
   }
 
 function renderTabelTugas(arr) {
@@ -2243,6 +2369,59 @@ async function openModalTambahTugas() {
     };
   }
 
+  const DATA_DOKTER_KIR = {
+    nonni: {
+      nama: 'dr. Nonni Dwi Amarita',
+      sip: 'MR63082507016418',
+      nip: ''
+    },
+    yenny: {
+      nama: 'dr. Yenny Kusuma Dewi',
+      sip: '873 / 059 / SIP-DU / DPMPTSPNAKER / 2021',
+      nip: '19780129 200604 2 010'
+    }
+  };
+
+  function ubahDokterKIR() {
+    let key = document.getElementById('bnkir_dokter').value;
+    let dok = DATA_DOKTER_KIR[key] || DATA_DOKTER_KIR.nonni;
+    document.getElementById('bnkir_noSip').value = dok.sip;
+    document.getElementById('bnkir_nipDokter').value = dok.nip;
+  }
+
+  function bukaModalBuatSuratKIR(rowIdx) {
+    let item = dataSuratKIR.find(i => i.rowIndex === rowIdx);
+    if (!item) return;
+    let d = item.data; // [0:NoAgenda, 1:NoSurat, 2:Nama, 3:TglLahir, 4:Alamat, 5:TglSurat, 6:Keperluan]
+
+    document.getElementById('bn_jenis').value = 'kir';
+    document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-medical-fill me-2"></i>Buat & Cetak Surat Keterangan Berbadan Sehat (KIR)';
+    document.getElementById('formNaskahTugas').style.display = 'none';
+    document.getElementById('formNaskahKeluar').style.display = 'none';
+    document.getElementById('formNaskahKIR').style.display = 'block';
+
+    // Hilangkan bagian tahun di belakang jika format KIR di template tanpa /2026 (opsional, tetap bisa diedit user)
+    let noSuratRaw = String(d[1] || '').trim();
+    document.getElementById('bnkir_noSurat').value = noSuratRaw;
+    document.getElementById('bnkir_nama').value = String(d[2] || '').toUpperCase();
+    document.getElementById('bnkir_tempatLahir').value = 'Amuntai';
+    document.getElementById('bnkir_tglLahir').value = formatDateForInput(d[3]);
+    document.getElementById('bnkir_jk').value = 'Laki-laki';
+    document.getElementById('bnkir_pekerjaan').value = '-';
+    document.getElementById('bnkir_alamat').value = d[4] || '';
+    document.getElementById('bnkir_tglSurat').value = formatDateForInput(d[5]);
+    document.getElementById('bnkir_status').value = 'BAIK';
+    document.getElementById('bnkir_keperluan').value = d[6] || '';
+    document.getElementById('bnkir_bb').value = '';
+    document.getElementById('bnkir_tb').value = '';
+    document.getElementById('bnkir_lp').value = '';
+    document.getElementById('bnkir_goldar').value = 'O';
+    document.getElementById('bnkir_td').value = '120 / 80';
+
+    ubahDokterKIR();
+    modalBuatNaskahObj.show();
+  }
+  
   function cariDetailPegawaiByNama(namaInput) {
     let key = String(namaInput || '').toLowerCase().trim();
     if (!key) return null;
@@ -2333,7 +2512,7 @@ async function openModalTambahTugas() {
     document.getElementById('bnk_isiParagraf').value = `Menerangkan bahwa yang bersangkutan pada hari ${hariTgl}, lupa melakukan Absensi di Aplikasi SIKON Kabupaten Hulu Sungai Utara dan hari tersebut yang bersangkutan benar masuk kerja dengan kegiatan ${kegiatan}.`;
   }
 
- function cetakNaskahSuratResmi() {
+function cetakNaskahSuratResmi() {
     let jenis = document.getElementById('bn_jenis').value;
     let kapus = getKepalaPuskesmas();
     let isiBodyHtml = '';
@@ -2444,6 +2623,87 @@ async function openModalTambahTugas() {
             <div style="font-weight: bold; text-decoration: underline;">${kapus.nama}</div>
             <div>${kapus.pangkat}</div>
             <div>NIP. ${kapus.nip}</div>
+          </div>
+        </div>
+      `;
+    } else if (jenis === 'kir') {
+      // SURAT KETERANGAN BERBADAN SEHAT (KIR) - dr. Nonni / dr. Yenny
+      let keyDokter = document.getElementById('bnkir_dokter').value;
+      let dok = DATA_DOKTER_KIR[keyDokter] || DATA_DOKTER_KIR.nonni;
+      let noSurat = document.getElementById('bnkir_noSurat').value;
+      let noSip = document.getElementById('bnkir_noSip').value;
+      let nipDokter = document.getElementById('bnkir_nipDokter').value.trim();
+
+      let nama = document.getElementById('bnkir_nama').value;
+      let tempatLahir = document.getElementById('bnkir_tempatLahir').value.trim();
+      let tglLahirFmt = formatTanggalIndo(document.getElementById('bnkir_tglLahir').value);
+      let ttlGabung = tempatLahir ? `${tempatLahir}, ${tglLahirFmt}` : tglLahirFmt;
+      let jk = document.getElementById('bnkir_jk').value;
+      let pekerjaan = document.getElementById('bnkir_pekerjaan').value || '-';
+      let alamat = document.getElementById('bnkir_alamat').value.replace(/\n/g, '<br>');
+
+      let statusKes = document.getElementById('bnkir_status').value;
+      let statusHtml = statusKes === 'BAIK'
+        ? `<b><i><u>BAIK</u> / <del>KURANG BAIK</del> <u>KESEHATANNYA</u></i></b>`
+        : `<b><i><del>BAIK</del> / <u>KURANG BAIK KESEHATANNYA</u></i></b>`;
+
+      let keperluan = document.getElementById('bnkir_keperluan').value;
+      let bb = document.getElementById('bnkir_bb').value || '-';
+      let tb = document.getElementById('bnkir_tb').value || '-';
+      let lp = document.getElementById('bnkir_lp').value || '-';
+      let goldar = document.getElementById('bnkir_goldar').value || '-';
+      let td = document.getElementById('bnkir_td').value || '-';
+      let tglSurat = formatTanggalIndo(document.getElementById('bnkir_tglSurat').value);
+
+      let barisNipHtml = nipDokter ? `<div>NIP. ${nipDokter}</div>` : '';
+
+      isiBodyHtml = `
+        <div style="text-align: center; margin-bottom: 16px;">
+          <div style="font-weight: bold; font-size: 13pt; text-decoration: underline;">SURAT KETERANGAN BERBADAN SEHAT</div>
+          <div style="font-size: 11.5pt;">Nomor : ${noSurat}</div>
+        </div>
+
+        <p style="text-align: justify; line-height: 1.5; margin-bottom: 12px;">
+          Yang bertanda tangan di bawah ini <b>${dok.nama}</b> dengan <b>NO SIP. ${noSip}</b> sebagai dokter Puskesmas Haur Gading, Kecamatan Haur Gading Kabupaten Hulu Sungai Utara. Dengan ini telah melakukan pemeriksaan kesehatan kepada :
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; margin-left: 6px;">
+          <tr><td style="width: 185px; padding: 2px 0; vertical-align: top;">Nama</td><td style="width: 15px; vertical-align: top;">:</td><td style="font-weight: bold;">${nama}</td></tr>
+          <tr><td style="padding: 2px 0; vertical-align: top;">Tempat/Tanggal Lahir</td><td style="vertical-align: top;">:</td><td>${ttlGabung}</td></tr>
+          <tr><td style="padding: 2px 0; vertical-align: top;">Jenis Kelamin</td><td style="vertical-align: top;">:</td><td>${jk}</td></tr>
+          <tr><td style="padding: 2px 0; vertical-align: top;">Pekerjaan</td><td style="vertical-align: top;">:</td><td>${pekerjaan}</td></tr>
+          <tr><td style="padding: 2px 0; vertical-align: top;">Alamat</td><td style="vertical-align: top;">:</td><td>${alamat}</td></tr>
+        </table>
+
+        <p style="margin-bottom: 10px;">Dan berdasarkan hasil pemeriksaan yang bersangkutan dinyatakan dalam keadaan:</p>
+
+        <div style="margin-bottom: 12px; font-size: 11.5pt;">${statusHtml}</div>
+
+        <p style="margin-bottom: 12px;">Keperluan : <b>“${keperluan}”</b></p>
+
+        <p style="margin-bottom: 14px;">Surat keterangan ini berlaku selama 3 (tiga) bulan terhitung sejak tanggal dikeluarkan.</p>
+
+        <div style="margin-bottom: 18px;">
+          <div>Keterangan lain-lain :</div>
+          <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+            <tr><td style="width: 165px; padding: 1px 0;">Berat Badan</td><td style="width: 15px;">:</td><td>${bb} Kg</td></tr>
+            <tr><td style="padding: 1px 0;">Tinggi Badan</td><td>:</td><td>${tb} Cm</td></tr>
+            <tr><td style="padding: 1px 0;">Lp</td><td>:</td><td>${lp} Cm</td></tr>
+            <tr><td style="padding: 1px 0;">Golongan Darah</td><td>:</td><td>“ ${goldar} ”</td></tr>
+            <tr><td style="padding: 1px 0;">Tekanan Darah</td><td>:</td><td>${td} mmHg</td></tr>
+          </table>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+          <div style="width: 280px;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 2px;">
+              <tr><td style="width: 115px;">Dikeluarkan di</td><td style="width: 12px;">:</td><td>Haur Gading</td></tr>
+              <tr><td>Pada tanggal</td><td>:</td><td>${tglSurat}</td></tr>
+            </table>
+            <div>Dokter Puskesmas Haur Gading</div>
+            <div style="height: 70px;"></div>
+            <div style="font-weight: bold; text-decoration: underline;">${dok.nama}</div>
+            ${barisNipHtml}
           </div>
         </div>
       `;
