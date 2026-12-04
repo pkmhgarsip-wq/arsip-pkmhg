@@ -2240,7 +2240,7 @@ function renderTabelTugas(arr) {
     document.getElementById('bnt_hariTgl').value = formatHariTanggalIndo(d[2]);
 
     // Pecah nama pegawai (jika dipisah koma) dan cocokkan dengan Master Pegawai
-    let namaList = String(d[3] || '').split(',').map(s => s.trim()).filter(Boolean);
+    let namaList = pecahDaftarPegawaiTugas(d[3]); // atau rawItem.data[3] di cetakNaskahSuratResmi
     let htmlPeg = namaList.map((nm, idx) => {
       let det = cariDetailPegawaiByNama(nm);
       return `<div class="border-bottom pb-1 mb-1 small">
@@ -2315,7 +2315,9 @@ function renderTabelTugas(arr) {
 
       // Ambil daftar pegawai dari input data asli
       let rawItem = dataSuratTugas.find(i => i.data[0] === noSurat);
-      let namaList = rawItem ? String(rawItem.data[3] || '').split(',').map(s => s.trim()).filter(Boolean) : [];
+      // Ambil daftar pegawai dari input data asli
+      let rawItem = dataSuratTugas.find(i => i.data[0] === noSurat);
+      let namaList = rawItem ? pecahDaftarPegawaiTugas(rawItem.data[3]) : [];
 
       let pegawaiRowsHtml = namaList.map((nm, idx) => {
         let det = cariDetailPegawaiByNama(nm);
@@ -2538,10 +2540,10 @@ function renderTabelTugas(arr) {
       return;
     }
 
-    const selectedArr = String(selectedStr || '')
-      .split(',')
-      .map(s => s.trim().toLowerCase())
-      .filter(Boolean);
+  const selectedArr = String(selectedStr || '')
+  .split(';')
+  .map(s => s.trim().toLowerCase())
+  .filter(Boolean);
 
     container.innerHTML = listPeg.map((nama, idx) => {
       const isChecked = selectedArr.some(sel => nama.toLowerCase() === sel || nama.toLowerCase().includes(sel));
@@ -2563,10 +2565,32 @@ function renderTabelTugas(arr) {
     });
   }
 
-  function syncPegawaiTugasTerpilih() {
-    const checked = Array.from(document.querySelectorAll('.tug-cb-pegawai:checked')).map(cb => cb.value);
-    document.getElementById('tug_namaPegawai').value = checked.join(', ');
+function syncPegawaiTugasTerpilih() {
+  const checked = Array.from(document.querySelectorAll('.tug-cb-pegawai:checked')).map(cb => cb.value);
+  document.getElementById('tug_namaPegawai').value = checked.join('; ');
+}
+function pecahDaftarPegawaiTugas(str) {
+  let raw = String(str || '').trim();
+  if (!raw) return [];
+  // Jika sudah memakai pemisah titik koma (;), langsung pecah berdasarkan ;
+  if (raw.includes(';')) {
+    return raw.split(';').map(s => s.trim()).filter(Boolean);
   }
+  // Jika data lama masih memakai koma, cocokkan dengan daftar master pegawai terlebih dahulu
+  if (daftarPegawaiDetail && daftarPegawaiDetail.length > 0) {
+    let sisa = raw;
+    let hasil = [];
+    daftarPegawaiDetail.forEach(p => {
+      if (sisa.toLowerCase().includes(p.nama.toLowerCase())) {
+        hasil.push(p.nama);
+        sisa = sisa.replace(new RegExp(p.nama.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '');
+      }
+    });
+    let sisaLain = sisa.split(',').map(s => s.trim()).filter(Boolean);
+    return hasil.concat(sisaLain);
+  }
+  return raw.split(',').map(s => s.trim()).filter(Boolean);
+}
 </script>
 </body>
 </html>
