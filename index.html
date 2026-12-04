@@ -855,7 +855,7 @@
   </div>
 </div>
 
-<!-- MODAL BUAT / CETAK NASKAH SURAT OTOMATIS (SURAT TUGAS & SURAT KETERANGAN) -->
+<!-- MODAL BUAT / CETAK NASKAH SURAT OTOMATIS (SURAT TUGAS, SURAT KETERANGAN & SURAT KIR) -->
 <div class="modal fade no-print" id="modalBuatNaskah" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -1020,7 +1020,7 @@
             </div>
           </div>
 
-        <div class="p-2 bg-light border rounded mb-2">
+          <div class="p-2 bg-light border rounded mb-2">
             <div class="fw-bold small text-success mb-1">Hasil Pemeriksaan & Keperluan</div>
             <div class="mb-2">
               <label class="form-label small mb-0">Keperluan</label>
@@ -1055,10 +1055,17 @@
               </div>
             </div>
           </div>
-        
-        <div class="alert alert-info py-2 px-3 small mb-0 mt-2">
-          <i class="bi bi-info-circle-fill me-1"></i> Ruang tanda tangan otomatis disiapkan untuk <b>Kepala Puskesmas Haur Gading</b> (siap untuk TTE QR Code SRIKANDI maupun tanda tangan basah).
         </div>
+
+        <!-- OPSI FORMAT TANDA TANGAN KAPUS (UNTUK SURAT TUGAS & SURAT KELUAR) -->
+        <div class="p-2 bg-light border rounded mt-2" id="boxOpsiTTD">
+          <label class="form-label fw-bold small mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
+          <select id="bn_jenisTTD" class="form-select form-select-sm fw-bold">
+            <option value="srikandi">TTE SRIKANDI (Otomatis isi ${ttd_pengirim} siap upload)</option>
+            <option value="basah">Tanda Tangan Basah (Ruang kosong tanda tangan manual)</option>
+          </select>
+        </div>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
@@ -2379,18 +2386,18 @@ async function openModalTambahTugas() {
     document.getElementById('bnkir_nipDokter').value = dok.nip;
   }
 
-  function bukaModalBuatSuratKIR(rowIdx) {
+function bukaModalBuatSuratKIR(rowIdx) {
     let item = dataSuratKIR.find(i => i.rowIndex === rowIdx);
     if (!item) return;
-    let d = item.data; // [0:NoAgenda, 1:NoSurat, 2:Nama, 3:TglLahir, 4:Alamat, 5:TglSurat, 6:Keperluan]
+    let d = item.data;
 
     document.getElementById('bn_jenis').value = 'kir';
     document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-medical-fill me-2"></i>Buat & Cetak Surat Keterangan Berbadan Sehat (KIR)';
     document.getElementById('formNaskahTugas').style.display = 'none';
     document.getElementById('formNaskahKeluar').style.display = 'none';
     document.getElementById('formNaskahKIR').style.display = 'block';
+    if (document.getElementById('boxOpsiTTD')) document.getElementById('boxOpsiTTD').style.display = 'none';
 
-    // Hilangkan bagian tahun di belakang jika format KIR di template tanpa /2026 (opsional, tetap bisa diedit user)
     let noSuratRaw = String(d[1] || '').trim();
     document.getElementById('bnkir_noSurat').value = noSuratRaw;
     document.getElementById('bnkir_nama').value = String(d[2] || '').toUpperCase();
@@ -2411,10 +2418,9 @@ async function openModalTambahTugas() {
     modalBuatNaskahObj.show();
   }
   
-  function cariDetailPegawaiByNama(namaInput) {
+function cariDetailPegawaiByNama(namaInput) {
     let key = String(namaInput || '').toLowerCase().trim();
     if (!key) return null;
-    // Cocokkan nama lengkap atau potongan nama depan sebelum gelar
     return daftarPegawaiDetail.find(p => {
       let pNama = p.nama.toLowerCase();
       let pDepan = pNama.split(',')[0].trim();
@@ -2431,6 +2437,8 @@ async function openModalTambahTugas() {
     document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Naskah Surat Tugas';
     document.getElementById('formNaskahTugas').style.display = 'block';
     document.getElementById('formNaskahKeluar').style.display = 'none';
+    document.getElementById('formNaskahKIR').style.display = 'none';
+    if (document.getElementById('boxOpsiTTD')) document.getElementById('boxOpsiTTD').style.display = 'block';
 
     document.getElementById('bnt_noSurat').value = d[0] || '';
     document.getElementById('bnt_tglSurat').value = formatDateForInput(d[1]);
@@ -2440,8 +2448,7 @@ async function openModalTambahTugas() {
     document.getElementById('bnt_tujuan').value = d[4] || '';
     document.getElementById('bnt_hariTgl').value = formatHariTanggalIndo(d[2]);
 
-    // Pecah nama pegawai (jika dipisah koma) dan cocokkan dengan Master Pegawai
-    let namaList = pecahDaftarPegawaiTugas(d[3]); // atau rawItem.data[3] di cetakNaskahSuratResmi
+    let namaList = pecahDaftarPegawaiTugas(d[3]);
     let htmlPeg = namaList.map((nm, idx) => {
       let det = cariDetailPegawaiByNama(nm);
       return `<div class="border-bottom pb-1 mb-1 small">
@@ -2463,16 +2470,44 @@ async function openModalTambahTugas() {
     document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Surat Keterangan';
     document.getElementById('formNaskahTugas').style.display = 'none';
     document.getElementById('formNaskahKeluar').style.display = 'block';
+    document.getElementById('formNaskahKIR').style.display = 'none';
+    if (document.getElementById('boxOpsiTTD')) document.getElementById('boxOpsiTTD').style.display = 'block';
 
     document.getElementById('bnk_noSurat').value = d[0] || '';
     document.getElementById('bnk_tglSurat').value = formatDateForInput(d[1]);
     document.getElementById('bnk_tglSikon').value = formatDateForInput(d[1]);
 
-    // Isi dropdown pilihan pegawai dari master
     let selPeg = document.getElementById('bnk_pegawai');
     selPeg.innerHTML = daftarPegawaiDetail.map((p, idx) => `<option value="${idx}">${p.nama} (${p.jabatan})</option>`).join('');
 
-    // Otomatis pilih pegawai jika namanya disebut di kolom Tujuan/Perihal
+    let teksGabung = (String(d[2]) + ' ' + String(d[3])).toLowerCase();
+    let foundIdx = daftarPegawaiDetail.findIndex(p => teksGabung.includes(p.nama.split(',')[0].toLowerCase().trim()));
+    if (foundIdx >= 0) selPeg.value = foundIdx;
+
+    document.getElementById('bnk_template').value = 'keterangan_sikon';
+    ubahTemplateKeluar();
+    modalBuatNaskahObj.show();
+  }
+
+  function bukaModalBuatSuratKeluar(rowIdx) {
+    let item = dataSuratKeluar.find(i => i.rowIndex === rowIdx);
+    if (!item) return;
+    let d = item.data;
+
+    document.getElementById('bn_jenis').value = 'keluar';
+    document.getElementById('bn_title').innerHTML = '<i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Surat Keterangan';
+    document.getElementById('formNaskahTugas').style.display = 'none';
+    document.getElementById('formNaskahKeluar').style.display = 'block';
+    document.getElementById('formNaskahKIR').style.display = 'none';
+    if (document.getElementById('boxOpsiTTD')) document.getElementById('boxOpsiTTD').style.display = 'block';
+
+    document.getElementById('bnk_noSurat').value = d[0] || '';
+    document.getElementById('bnk_tglSurat').value = formatDateForInput(d[1]);
+    document.getElementById('bnk_tglSikon').value = formatDateForInput(d[1]);
+
+    let selPeg = document.getElementById('bnk_pegawai');
+    selPeg.innerHTML = daftarPegawaiDetail.map((p, idx) => `<option value="${idx}">${p.nama} (${p.jabatan})</option>`).join('');
+
     let teksGabung = (String(d[2]) + ' ' + String(d[3])).toLowerCase();
     let foundIdx = daftarPegawaiDetail.findIndex(p => teksGabung.includes(p.nama.split(',')[0].toLowerCase().trim()));
     if (foundIdx >= 0) selPeg.value = foundIdx;
@@ -2493,8 +2528,8 @@ async function openModalTambahTugas() {
       document.getElementById('bnk_isiParagraf').value = 'Menerangkan bahwa yang bersangkutan benar merupakan pegawai aktif pada UPT Puskesmas Haur Gading Kecamatan Haur Gading Kabupaten Hulu Sungai Utara.';
     }
   }
-
-  function updateTeksKeteranganOtomatis() {
+  
+function updateTeksKeteranganOtomatis() {
     let tglIso = document.getElementById('bnk_tglSikon').value;
     let kegiatan = document.getElementById('bnk_kegiatanSikon').value || 'Pelayanan di wilayah kerja Puskesmas Haur Gading';
     let hariTgl = formatHariTanggalIndo(tglIso).replace(' / ', ' tanggal ');
@@ -2504,7 +2539,39 @@ async function openModalTambahTugas() {
 function cetakNaskahSuratResmi() {
     let jenis = document.getElementById('bn_jenis').value;
     let kapus = getKepalaPuskesmas();
+    let jenisTTD = document.getElementById('bn_jenisTTD')?.value || 'srikandi';
     let isiBodyHtml = '';
+
+    function buatBlokTtdKapus(tanggalTeks) {
+      if (jenisTTD === 'srikandi') {
+        return `
+          <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+            <div style="width: 310px; line-height: 1.4;">
+              <div>Haur Gading, ${tanggalTeks}</div>
+              <div style="color: #0000FF; font-weight: bold; font-style: italic;">Ditandatangani secara elektronik oleh:</div>
+              <div>Kepala Puskesmas Haur Gading,</div>
+              <div style="padding: 24px 0 24px 20px;">\${ttd_pengirim}</div>
+              <div>${kapus.nama}</div>
+              <div>${kapus.pangkat}</div>
+              <div>NIP. ${kapus.nip}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        return `
+          <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+            <div style="width: 310px; line-height: 1.4;">
+              <div>Haur Gading, ${tanggalTeks}</div>
+              <div>Kepala Puskesmas Haur Gading</div>
+              <div style="height: 75px;"></div>
+              <div style="font-weight: bold; text-decoration: underline;">${kapus.nama}</div>
+              <div>${kapus.pangkat}</div>
+              <div>NIP. ${kapus.nip}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
 
     if (jenis === 'tugas') {
       let noSurat = document.getElementById('bnt_noSurat').value;
@@ -2514,7 +2581,6 @@ function cetakNaskahSuratResmi() {
       let tujuan = document.getElementById('bnt_tujuan').value;
       let hariTgl = document.getElementById('bnt_hariTgl').value;
 
-      // Ambil daftar pegawai dari input data asli
       let rawItem = dataSuratTugas.find(i => i.data[0] === noSurat);
       let namaList = rawItem ? pecahDaftarPegawaiTugas(rawItem.data[3]) : [];
 
@@ -2604,19 +2670,9 @@ function cetakNaskahSuratResmi() {
           </tr>
         </table>
 
-        <div style="margin-top: 28px; display: flex; justify-content: flex-end;">
-          <div style="width: 290px;">
-            <div>Haur Gading, ${tglSurat}</div>
-            <div>Kepala Puskesmas Haur Gading</div>
-            <div style="height: 75px;"></div>
-            <div style="font-weight: bold; text-decoration: underline;">${kapus.nama}</div>
-            <div>${kapus.pangkat}</div>
-            <div>NIP. ${kapus.nip}</div>
-          </div>
-        </div>
+        ${buatBlokTtdKapus(tglSurat)}
       `;
     } else if (jenis === 'kir') {
-      // SURAT KETERANGAN BERBADAN SEHAT (KIR) - dr. Nonni / dr. Yenny
       let keyDokter = document.getElementById('bnkir_dokter').value;
       let dok = DATA_DOKTER_KIR[keyDokter] || DATA_DOKTER_KIR.nonni;
       let noSurat = document.getElementById('bnkir_noSurat').value;
@@ -2693,7 +2749,6 @@ function cetakNaskahSuratResmi() {
         </div>
       `;
     } else {
-      // SURAT KETERANGAN (SESUAI CONTOH SURAT KETERANGAN SIKON)
       let noSurat = document.getElementById('bnk_noSurat').value;
       let tglSurat = formatTanggalIndo(document.getElementById('bnk_tglSurat').value);
       let pegIdx = parseInt(document.getElementById('bnk_pegawai').value, 10);
@@ -2726,20 +2781,7 @@ function cetakNaskahSuratResmi() {
 
         <p style="text-align: justify; line-height: 1.6; margin-bottom: 24px;">Demikian surat keterangan ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.</p>
 
-        <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
-          <div style="width: 300px;">
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px;">
-              <tr><td style="width: 115px;">Ditetapkan</td><td style="width: 12px;">:</td><td>Haur Gading</td></tr>
-              <tr><td>Pada Tanggal</td><td>:</td><td>${tglSurat}</td></tr>
-            </table>
-            <div style="font-weight: bold;">Kepala Puskesmas Haur Gading</div>
-            <div style="font-weight: bold;">Kabupaten Hulu Sungai Utara,</div>
-            <div style="height: 75px;"></div>
-            <div style="font-weight: bold; text-decoration: underline;">${kapus.nama}</div>
-            <div>${kapus.pangkat}</div>
-            <div>NIP. ${kapus.nip}</div>
-          </div>
-        </div>
+        ${buatBlokTtdKapus(tglSurat)}
       `;
     }
 
