@@ -879,8 +879,10 @@
             </div>
           </div>
 
-          <div class="mb-2">
-            <label class="form-label fw-bold small">Dasar Surat <span class="text-muted fw-normal">(Opsional — hapus jika tidak menggunakan Dasar)</span></label>
+          <div class="mb-2 p-2 bg-light border rounded position-relative">
+            <label class="form-label fw-bold small mb-1">Dasar Surat <span class="text-muted fw-normal">(Opsional — ketik untuk cari dari Surat Masuk atau isi manual)</span></label>
+            <input type="text" id="bnt_cariSuratMasuk" class="form-control form-control-sm mb-1" placeholder="🔍 Cari dari Surat Masuk (ketik pengirim / perihal / nomor surat)..." autocomplete="off" oninput="filterDasarSuratMasuk(this.value)" onfocus="filterDasarSuratMasuk(this.value)">
+            <ul id="dropdownDasarSuratMasuk" class="dropdown-menu w-100 shadow-lg bg-white" style="max-height: 180px; overflow-y: auto; display: none; position: absolute; z-index: 9999; left: 0;"></ul>
             <textarea id="bnt_dasar" class="form-control form-control-sm" rows="2" placeholder="Contoh: Surat dari Dinas Kesehatan Kabupaten Hulu Sungai Utara, Nomor: ..., Tanggal: ..., Perihal: ..."></textarea>
           </div>
 
@@ -2235,6 +2237,7 @@ function renderTabelTugas(arr) {
     document.getElementById('bnt_noSurat').value = d[0] || '';
     document.getElementById('bnt_tglSurat').value = formatDateForInput(d[1]);
     document.getElementById('bnt_dasar').value = '';
+    document.getElementById('bnt_cariSuratMasuk').value = '';
     document.getElementById('bnt_maksud').value = d[5] || '';
     document.getElementById('bnt_tujuan').value = d[4] || '';
     document.getElementById('bnt_hariTgl').value = formatHariTanggalIndo(d[2]);
@@ -2588,6 +2591,77 @@ function pecahDaftarPegawaiTugas(str) {
   }
   return raw.split(',').map(s => s.trim()).filter(Boolean);
 }
+// =========================================================================
+  // 16. AMBIL DASAR SURAT TUGAS DARI DATA SURAT MASUK
+  // =========================================================================
+  async function filterDasarSuratMasuk(keyword) {
+    const dropdown = document.getElementById('dropdownDasarSuratMasuk');
+    if (!dropdown) return;
+
+    // Jika dataSuratMasuk belum dimuat (misal user langsung buka tab Surat Tugas), ambil dulu dari server
+    if (!dataSuratMasuk || dataSuratMasuk.length === 0) {
+      dropdown.innerHTML = '<li class="dropdown-item small text-muted">Memuat data surat masuk...</li>';
+      dropdown.style.display = 'block';
+      const res = await apiGet({ action: 'getSuratMasuk' });
+      if (res.status === 'success') dataSuratMasuk = res.data || [];
+    }
+
+    const q = String(keyword || '').toLowerCase().trim();
+    if (!q && dataSuratMasuk.length === 0) {
+      dropdown.style.display = 'none';
+      return;
+    }
+
+    const hasil = dataSuratMasuk.filter(item => {
+      const d = item.data;
+      const gabungan = `${d[1] || ''} ${d[4] || ''} ${d[5] || ''}`.toLowerCase();
+      return q === '' || gabungan.includes(q);
+    }).slice(0, 15); // Tampilkan maksimal 15 surat terbaru
+
+    if (hasil.length === 0) {
+      dropdown.innerHTML = '<li class="dropdown-item small text-muted">Surat masuk tidak ditemukan.</li>';
+      dropdown.style.display = 'block';
+      return;
+    }
+
+    dropdown.innerHTML = hasil.map(item => {
+      const d = item.data;
+      const tglIndo = formatTanggalIndo(d[2]);
+      return `
+        <li>
+          <button type="button" class="dropdown-item small text-wrap border-bottom py-1" onclick="pilihDasarSuratMasuk(${item.rowIndex})">
+            <div class="fw-bold text-success">${d[4] || '-'} <span class="text-muted fw-normal">(${tglIndo})</span></div>
+            <div class="text-dark">No: ${d[1] || '-'} — ${d[5] || '-'}</div>
+          </button>
+        </li>
+      `;
+    }).join('');
+    dropdown.style.display = 'block';
+  }
+
+  function pilihDasarSuratMasuk(rowIdx) {
+    const item = dataSuratMasuk.find(i => i.rowIndex === rowIdx);
+    if (!item) return;
+    const d = item.data;
+
+    const pengirim = d[4] || '-';
+    const noSurat = d[1] || '-';
+    const tglSurat = formatTanggalIndo(d[2]);
+    const perihal = d[5] || '-';
+
+    document.getElementById('bnt_dasar').value = `Surat dari ${pengirim}, Nomor: ${noSurat}, Tanggal: ${tglSurat}, Perihal: ${perihal}`;
+    document.getElementById('bnt_cariSuratMasuk').value = '';
+    document.getElementById('dropdownDasarSuratMasuk').style.display = 'none';
+  }
+
+  // Tutup dropdown pencarian dasar surat jika klik di luar area
+  document.addEventListener('click', function(e) {
+    const inputCari = document.getElementById('bnt_cariSuratMasuk');
+    const dropdown = document.getElementById('dropdownDasarSuratMasuk');
+    if (inputCari && dropdown && !inputCari.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
 </script>
 </body>
 </html>
