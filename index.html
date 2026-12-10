@@ -253,7 +253,7 @@
 <!-- DATALIST KODE KLASIFIKASI -->
 <datalist id="listKodeKlasifikasi"></datalist>
 
-<!-- HEADER HIJAU ZAMRUD MODERN -->
+<!-- HEADER HIJAU ZAMRUD MODERN + TOMBOL SIDEBAR -->
 <header class="app-header no-print">
   <div class="container-fluid d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center">
@@ -262,26 +262,28 @@
         Arsip Surat<br class="d-md-none"> Puskesmas Haur Gading
       </div>
     </div>
+    <!-- TOMBOL BUKA SIDEBAR MENU -->
+    <button class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-success shadow-sm d-flex align-items-center gap-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenuUtama" aria-controls="sidebarMenuUtama">
+      <i class="bi bi-list fs-5"></i>
+      <span class="d-none d-sm-inline">Menu Lainnya</span>
+    </button>
   </div>
 </header>
 
-<!-- DERETAN TOMBOL MENU KAPSUL PUTIH -->
+<!-- DERETAN TOMBOL MENU KAPSUL PUTIH (FOKUS 4 MENU PERSURATAN UTAMA) -->
 <div class="menu-pills-wrapper no-print">
   <div class="menu-pills-grid">
     <button class="btn-pill-nav active" id="nav-masuk" onclick="showTab('masuk')"><i class="bi bi-inbox-fill"></i> Surat Masuk</button>
     <button class="btn-pill-nav" id="nav-keluar" onclick="showTab('keluar')"><i class="bi bi-send-fill"></i> Surat Keluar</button>
     <button class="btn-pill-nav" id="nav-kir" onclick="showTab('kir')"><i class="bi bi-heart-pulse-fill"></i> Surat KIR</button>
     <button class="btn-pill-nav" id="nav-tugas" onclick="showTab('tugas')"><i class="bi bi-briefcase-fill"></i> Surat Tugas</button>
-    <button class="btn-pill-nav" id="nav-jadwal" onclick="showTab('jadwal')"><i class="bi bi-calendar3"></i> Jadwal Kegiatan</button>
-    <button class="btn-pill-nav" id="nav-dokumenLain" onclick="showTab('dokumenLain')"><i class="bi bi-folder-fill"></i> Dokumen Lain</button>
   </div>
 </div>
 
-<!-- BILAH BAWAH MELAYANG (CETAK LAPORAN, KLASIFIKASI ARSIP, PENGATURAN) -->
+<!-- BILAH BAWAH MELAYANG (RINGKAS: CETAK LAPORAN & PINTASAN SIDEBAR) -->
 <div class="bottom-action-bar no-print">
   <button class="btn-bottom-cetak" onclick="openModalCetak()"><i class="bi bi-printer-fill me-1"></i> Cetak Laporan</button>
-  <button class="btn-bottom-klasifikasi" id="nav-klasifikasi" onclick="showTab('klasifikasi')"><i class="bi bi-diagram-3-fill me-1 text-primary"></i> Klasifikasi Arsip</button>
-  <button class="btn-bottom-gear" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarPengaturan" onclick="loadPengaturan()"><i class="bi bi-gear-fill"></i></button>
+  <button class="btn-bottom-klasifikasi" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenuUtama"><i class="bi bi-grid-fill me-1 text-success"></i> Menu &amp; Pengaturan</button>
 </div>
 
 <div class="container-fluid px-4">
@@ -709,33 +711,66 @@
   </div>
 </div>
 
-<!-- SIDEBAR PENGATURAN -->
-<div class="offcanvas offcanvas-end no-print" tabindex="-1" id="sidebarPengaturan">
+<!-- SIDEBAR MENU & PENGATURAN (BUKA TUTUP) -->
+<div class="offcanvas offcanvas-end no-print" tabindex="-1" id="sidebarMenuUtama" aria-labelledby="sidebarMenuLabel" style="width: 340px;">
   <div class="offcanvas-header bg-success text-white">
-    <h5 class="offcanvas-title"><i class="bi bi-sliders"></i> Pengaturan Penomoran</h5>
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    <h5 class="offcanvas-title fw-bold" id="sidebarMenuLabel"><i class="bi bi-grid-1x2-fill me-2"></i>Menu &amp; Pengaturan</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
   </div>
-  <div class="offcanvas-body">
-    <form id="formPengaturan" onsubmit="submitPengaturan(event)">
-      <div class="setting-box">
-        <h6 class="fw-bold text-success mb-2">Penyesuaian Urutan Awal</h6>
-        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat Masuk</label><input type="number" id="cfg_NO_URUT_MASUK" class="form-control form-control-sm" required></div>
-        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat Keluar</label><input type="number" id="cfg_NO_URUT_KELUAR" class="form-control form-control-sm" required></div>
-        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat KIR</label><input type="number" id="cfg_NO_URUT_KIR" class="form-control form-control-sm" required></div>
-        <div class="mb-2"><label class="form-label small">Urutan Terakhir Surat Tugas</label><input type="number" id="cfg_NO_URUT_TUGAS" class="form-control form-control-sm" required></div>
+  <div class="offcanvas-body d-flex flex-column gap-3">
+    
+    <!-- KELOMPOK 1: MENU MODUL TAMBAHAN -->
+    <div>
+      <div class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing: 0.5px;">Menu Tambahan</div>
+      <div class="list-group shadow-sm">
+        <button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-2.5" id="nav-jadwal" onclick="pilihMenuSidebar('jadwal')">
+          <span><i class="bi bi-calendar3 text-danger me-2 fs-5 align-middle"></i> <b>Jadwal Kegiatan</b></span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </button>
+        <button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-2.5" id="nav-dokumenLain" onclick="pilihMenuSidebar('dokumenLain')">
+          <span><i class="bi bi-folder-fill text-warning me-2 fs-5 align-middle"></i> <b>Dokumen Lain</b></span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </button>
+        <button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-2.5" id="nav-klasifikasi" onclick="pilihMenuSidebar('klasifikasi')">
+          <span><i class="bi bi-diagram-3-fill text-primary me-2 fs-5 align-middle"></i> <b>Klasifikasi Arsip</b></span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </button>
       </div>
-      <div class="setting-box">
-        <h6 class="fw-bold text-success mb-2">Kode Instansi</h6>
-        <div class="mb-2"><label class="form-label small">Kode Puskesmas / Instansi</label><input type="text" id="cfg_KODE_PUSKESMAS" class="form-control form-control-sm" required></div>
-        <div class="mb-2"><label class="form-label small">Kode Default Surat Masuk</label><input type="text" id="cfg_KODE_SURAT_MASUK" class="form-control form-control-sm" required></div>
-        <div class="mb-2"><label class="form-label small">Kode Default Surat Keluar</label><input type="text" id="cfg_KODE_SURAT_KELUAR" class="form-control form-control-sm" required></div>
+    </div>
+
+    <hr class="my-1">
+
+    <!-- KELOMPOK 2: PENGATURAN PENOMORAN (COLLAPSE / ACCORDION) -->
+    <div>
+      <button class="btn btn-outline-success w-100 d-flex align-items-center justify-content-between fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePengaturanSidebar" aria-expanded="false" onclick="loadPengaturan()">
+        <span><i class="bi bi-sliders me-2"></i>Pengaturan Penomoran</span>
+        <i class="bi bi-chevron-down"></i>
+      </button>
+
+      <div class="collapse mt-2" id="collapsePengaturanSidebar">
+        <form id="formPengaturan" onsubmit="submitPengaturan(event)" class="p-2 bg-light border rounded">
+          <div class="setting-box mb-2">
+            <h6 class="fw-bold text-success small mb-2">Penyesuaian Urutan Awal</h6>
+            <div class="mb-2"><label class="form-label small mb-0">Urutan Terakhir Surat Masuk</label><input type="number" id="cfg_NO_URUT_MASUK" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small mb-0">Urutan Terakhir Surat Keluar</label><input type="number" id="cfg_NO_URUT_KELUAR" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small mb-0">Urutan Terakhir Surat KIR</label><input type="number" id="cfg_NO_URUT_KIR" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small mb-0">Urutan Terakhir Surat Tugas</label><input type="number" id="cfg_NO_URUT_TUGAS" class="form-control form-control-sm" required></div>
+          </div>
+          <div class="setting-box mb-2">
+            <h6 class="fw-bold text-success small mb-2">Kode Instansi</h6>
+            <div class="mb-2"><label class="form-label small mb-0">Kode Puskesmas / Instansi</label><input type="text" id="cfg_KODE_PUSKESMAS" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small mb-0">Kode Default Surat Masuk</label><input type="text" id="cfg_KODE_SURAT_MASUK" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small mb-0">Kode Default Surat Keluar</label><input type="text" id="cfg_KODE_SURAT_KELUAR" class="form-control form-control-sm" required></div>
+          </div>
+          <div class="setting-box mb-2">
+            <h6 class="fw-bold text-success small mb-0">Format Template Nomor</h6>
+            <div class="mb-2"><label class="form-label small mb-0">Format Penomoran General</label><input type="text" id="cfg_FORMAT_SURAT" class="form-control form-control-sm" required></div>
+          </div>
+          <button type="submit" id="btnSaveConfig" class="btn btn-success btn-sm w-100 fw-bold"><i class="bi bi-save me-1"></i> Simpan Pengaturan</button>
+        </form>
       </div>
-      <div class="setting-box">
-        <h6 class="fw-bold text-success mb-2">Format Template Nomor</h6>
-        <div class="mb-2"><label class="form-label small">Format Penomoran General</label><input type="text" id="cfg_FORMAT_SURAT" class="form-control form-control-sm" required></div>
-      </div>
-      <button type="submit" id="btnSaveConfig" class="btn btn-success w-100"><i class="bi bi-save"></i> Simpan Pengaturan</button>
-    </form>
+    </div>
+
   </div>
 </div>
 
@@ -3053,6 +3088,17 @@ function pecahDaftarPegawaiTugas(str) {
       dropdown.style.display = 'none';
     }
   });
+function pilihMenuSidebar(tabName) {
+  // Panggil fungsi navigasi tab yang sudah ada
+  showTab(tabName);
+
+  // Tutup sidebar secara otomatis
+  const sidebarEl = document.getElementById('sidebarMenuUtama');
+  if (sidebarEl) {
+    const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl) || new bootstrap.Offcanvas(sidebarEl);
+    bsOffcanvas.hide();
+  }
+}
 </script>
 </body>
 </html>
