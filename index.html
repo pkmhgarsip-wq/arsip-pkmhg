@@ -866,6 +866,17 @@
       <div class="modal-body">
         <input type="hidden" id="bn_jenis">
 
+<!-- MODAL BUAT / CETAK NASKAH SURAT OTOMATIS (SURAT TUGAS, SURAT KETERANGAN & SURAT KIR) -->
+<div class="modal fade no-print" id="modalBuatNaskah" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold" id="bn_title"><i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Naskah Surat</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bn_jenis">
+
         <!-- BAGIAN 1: FORM KHUSUS SURAT TUGAS -->
         <div id="formNaskahTugas" style="display: none;">
           <div class="row g-2 mb-2">
@@ -981,6 +992,7 @@
             </div>
           </div>
 
+          <!-- KOTAK IDENTITAS PEMOHON / PASIEN -->
           <div class="p-2 bg-light border rounded mb-2">
             <div class="fw-bold small text-success mb-1">Identitas Pemohon / Pasien</div>
             <div class="row g-2 mb-2">
@@ -1014,46 +1026,49 @@
                 <input type="date" id="bnkir_tglSurat" class="form-control form-control-sm">
               </div>
             </div>
-           <!-- BAGIAN ALAMAT LENGKAP (4 KOLOM, BISA DIEDIT SEMUA) -->
-          <div class="mb-2">
-            <label class="form-label fw-semibold small mb-1">Alamat Lengkap</label>
-            <div class="row g-2 mb-1">
-              <div class="col-md-7">
-                <div class="input-group input-group-sm">
-                  <span class="input-group-text">Desa</span>
-                  <input type="text" class="form-control" id="bnkir_desa" placeholder="Contoh: Haur Gading">
+
+            <!-- BAGIAN ALAMAT LENGKAP (4 KOLOM, BISA DIEDIT SEMUA) -->
+            <div class="mb-1">
+              <label class="form-label fw-semibold small mb-1">Alamat Lengkap</label>
+              <div class="row g-2 mb-1">
+                <div class="col-md-7">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">Desa</span>
+                    <input type="text" class="form-control" id="bnkir_desa" placeholder="Contoh: Haur Gading">
+                  </div>
+                </div>
+                <div class="col-md-5">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">RT/RW</span>
+                    <input type="text" class="form-control" id="bnkir_rtrw" placeholder="003/000">
+                  </div>
                 </div>
               </div>
-              <div class="col-md-5">
-                <div class="input-group input-group-sm">
-                  <span class="input-group-text">RT/RW</span>
-                  <input type="text" class="form-control" id="bnkir_rtrw" placeholder="003/000">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">Kec.</span>
+                    <input type="text" class="form-control" id="bnkir_kecamatan" value="Haur Gading" placeholder="Haur Gading">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">Kab.</span>
+                    <input type="text" class="form-control" id="bnkir_kabupaten" value="Hulu Sungai Utara" placeholder="Hulu Sungai Utara">
+                  </div>
                 </div>
               </div>
+              <div class="form-text small text-muted">Otomatis diformat menjadi: Desa ... RT/RW ... (baris 1) &amp; Kec. ..., Kab. ... (baris 2).</div>
             </div>
-            <div class="row g-2">
-              <div class="col-md-6">
-                <div class="input-group input-group-sm">
-                  <span class="input-group-text">Kec.</span>
-                  <input type="text" class="form-control" id="bnkir_kecamatan" value="Haur Gading" placeholder="Haur Gading">
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="input-group input-group-sm">
-                  <span class="input-group-text">Kab.</span>
-                  <input type="text" class="form-control" id="bnkir_kabupaten" value="Hulu Sungai Utara" placeholder="Hulu Sungai Utara">
-                </div>
-              </div>
-            </div>
-            <div class="form-text small text-muted">Otomatis diformat menjadi: Desa ... RT/RW ... (baris 1) &amp; Kec. ..., Kab. ... (baris 2).</div>
-          </div>
+          </div><!-- PENUTUP KOTAK IDENTITAS PEMOHON (YANG SEBELUMNYA KURANG) -->
+
+          <!-- KOTAK HASIL PEMERIKSAAN & KEPERLUAN -->
           <div class="p-2 bg-light border rounded mb-2">
-            <div class="fw-bold small text-success mb-1">Hasil Pemeriksaan & Keperluan</div>
-          <!-- BAGIAN KEPERLUAN (1 INPUT UTUH, DEFAULT TERISI TAPI BEBAS DIEDIT) -->
-          <div class="mb-2">
-            <label class="form-label fw-semibold small mb-1">Keperluan <span class="text-muted fw-normal">(Teks awalan bisa langsung dilanjutkan atau dihapus/diubah)</span></label>
-            <input type="text" class="form-control form-control-sm" id="bnkir_keperluan" value="Melengkapi Persyaratan Untuk ">
-          </div>
+            <div class="fw-bold small text-success mb-1">Hasil Pemeriksaan &amp; Keperluan</div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold small mb-1">Keperluan <span class="text-muted fw-normal">(Teks awalan bisa langsung dilanjutkan atau dihapus/diubah)</span></label>
+              <input type="text" class="form-control form-control-sm" id="bnkir_keperluan" value="Melengkapi Persyaratan Untuk ">
+            </div>
             <div class="row g-2">
               <div class="col-6 col-md-2">
                 <label class="form-label small mb-0">BB (Kg)</label>
@@ -1083,15 +1098,8 @@
               </div>
             </div>
           </div>
-        </div>
-        <!-- PILIHAN JENIS TANDA TANGAN (UNTUK SURAT TUGAS & SURAT KETERANGAN) -->
-        <div class="mb-3 mt-2" id="boxOpsiTTD">
-          <label for="bn_jenisTTD" class="form-label fw-semibold small mb-1">Jenis Tanda Tangan Kepala Puskesmas</label>
-          <select class="form-select form-select-sm" id="bn_jenisTTD">
-            <option value="srikandi" selected>Tanda Tangan Elektronik (TTE SRIKANDI - ${ttd_pengirim})</option>
-            <option value="basah">Tanda Tangan Basah (Manual / Cap Basah)</option>
-          </select>
-        </div>
+        </div><!-- PENUTUP #formNaskahKIR -->
+
         <!-- OPSI FORMAT TANDA TANGAN KAPUS (UNTUK SURAT TUGAS & SURAT KELUAR) -->
         <div class="p-2 bg-light border rounded mt-2" id="boxOpsiTTD">
           <label class="form-label fw-bold small mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
