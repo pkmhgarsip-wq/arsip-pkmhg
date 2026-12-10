@@ -836,7 +836,7 @@
           <div class="mb-2"><label class="form-label">No. Agenda (Otomatis)</label><input type="text" id="kir_noAgenda" name="noAgenda" class="form-control" required></div>
           <div class="mb-2"><label class="form-label fw-bold text-danger">No. Surat KIR (Otomatis Kode 400.7.22.1)</label><input type="text" id="kir_noSurat" name="noSurat" class="form-control bg-warning-subtle fw-bold" required></div>
           <div class="mb-2"><label class="form-label">Nama Lengkap</label><input type="text" id="kir_nama" name="nama" class="form-control" required></div>
-          <div class="mb-2"><label class="form-label">Tanggal Lahir (Format Teks misal: 12 Mei 1995)</label><input type="text" id="kir_tglLahir" name="tglLahir" class="form-control" placeholder="Contoh: 15 Agustus 1998" required></div>
+          <div class="mb-2"><label class="form-label">Tanggal Lahir <span class="text-muted small">(Ketik angka saja, format: dd/mm/yyyy)</span></label><input type="text" id="kir_tglLahir" name="tglLahir" class="form-control" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" oninput="formatInputTanggalKIR(this)" required></div>
           <div class="mb-2"><label class="form-label">Alamat</label><textarea id="kir_alamat" name="alamat" class="form-control" required></textarea></div>
           <div class="mb-2"><label class="form-label">Tanggal Surat</label><input type="date" id="kir_tglSurat" name="tglSurat" class="form-control" required></div>
           <div class="mb-2"><label class="form-label">Keperluan</label><input type="text" id="kir_keperluan" name="keperluan" class="form-control" placeholder="Contoh: Persyaratan Melamar Kerja" required></div>
@@ -1904,22 +1904,39 @@ async function openModalTambahTugas() {
     if (res.status === 'success') tampilkanNotifikasi(res.message, 'success');
   }
 
-  function formatDateForInput(dateStr) {
-    if (!dateStr) return '';
-    let str = String(dateStr).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-    let parts = str.split(/[-/]/);
-    if (parts.length === 3) {
-      let p0 = parseInt(parts[0], 10), p1 = parseInt(parts[1], 10), p2 = parseInt(parts[2], 10);
-      if (parts[0].length === 4) return `${p0}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`;
-      if (parts[2].length === 4) {
-        let month = p0 > 12 ? p1 : (p1 > 12 ? p0 : p0);
-        let day = p0 > 12 ? p0 : (p1 > 12 ? p1 : p1);
-        return `${p2}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      }
+function formatDateForInput(dateStr) {
+  if (!dateStr) return '';
+  let str = String(dateStr).trim();
+
+  // Jika format sudah yyyy-mm-dd
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+
+  let parts = str.split(/[-/]/);
+  if (parts.length === 3) {
+    let p0 = parseInt(parts[0], 10);
+    let p1 = parseInt(parts[1], 10);
+    let p2 = parseInt(parts[2], 10);
+
+    // Format yyyy-mm-dd atau yyyy/mm/dd
+    if (parts[0].length === 4) {
+      return `${p0}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`;
     }
-    return dateStr;
+
+    // Format Indonesia dd/mm/yyyy atau dd-mm-yyyy (p0 = Tanggal, p1 = Bulan, p2 = Tahun)
+    if (parts[2].length === 4) {
+      let day = p0;
+      let month = p1;
+      // Pengaman jika suatu saat ada data lama format Amerika (mm/dd/yyyy) dengan bulan > 12
+      if (p1 > 12 && p0 <= 12) {
+        day = p1;
+        month = p0;
+      }
+      return `${p2}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
   }
+
+  return '';
+}
 
   function formatDateFromInput(dateStr) {
     if (!dateStr) return '';
@@ -3098,6 +3115,21 @@ function pilihMenuSidebar(tabName) {
     const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl) || new bootstrap.Offcanvas(sidebarEl);
     bsOffcanvas.hide();
   }
+}
+function formatInputTanggalKIR(el) {
+  // Ambil hanya karakter angka (0-9) dan batasi maksimal 8 digit (ddmmyyyy)
+  let angka = el.value.replace(/\D/g, '').substring(0, 8);
+  let hasil = '';
+
+  if (angka.length > 4) {
+    hasil = angka.substring(0, 2) + '/' + angka.substring(2, 4) + '/' + angka.substring(4);
+  } else if (angka.length > 2) {
+    hasil = angka.substring(0, 2) + '/' + angka.substring(2);
+  } else {
+    hasil = angka;
+  }
+
+  el.value = hasil;
 }
 </script>
 </body>
