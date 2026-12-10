@@ -866,17 +866,6 @@
       <div class="modal-body">
         <input type="hidden" id="bn_jenis">
 
-<!-- MODAL BUAT / CETAK NASKAH SURAT OTOMATIS (SURAT TUGAS, SURAT KETERANGAN & SURAT KIR) -->
-<div class="modal fade no-print" id="modalBuatNaskah" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header bg-success text-white">
-        <h5 class="modal-title fw-bold" id="bn_title"><i class="bi bi-file-earmark-text-fill me-2"></i>Buat & Cetak Naskah Surat</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="bn_jenis">
-
         <!-- BAGIAN 1: FORM KHUSUS SURAT TUGAS -->
         <div id="formNaskahTugas" style="display: none;">
           <div class="row g-2 mb-2">
@@ -1060,7 +1049,7 @@
               </div>
               <div class="form-text small text-muted">Otomatis diformat menjadi: Desa ... RT/RW ... (baris 1) &amp; Kec. ..., Kab. ... (baris 2).</div>
             </div>
-          </div><!-- PENUTUP KOTAK IDENTITAS PEMOHON (YANG SEBELUMNYA KURANG) -->
+          </div>
 
           <!-- KOTAK HASIL PEMERIKSAAN & KEPERLUAN -->
           <div class="p-2 bg-light border rounded mb-2">
@@ -1098,7 +1087,7 @@
               </div>
             </div>
           </div>
-        </div><!-- PENUTUP #formNaskahKIR -->
+        </div>
 
         <!-- OPSI FORMAT TANDA TANGAN KAPUS (UNTUK SURAT TUGAS & SURAT KELUAR) -->
         <div class="p-2 bg-light border rounded mt-2" id="boxOpsiTTD">
