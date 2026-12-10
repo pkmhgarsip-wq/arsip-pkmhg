@@ -1084,7 +1084,14 @@
             </div>
           </div>
         </div>
-
+        <!-- PILIHAN JENIS TANDA TANGAN (UNTUK SURAT TUGAS & SURAT KETERANGAN) -->
+        <div class="mb-3 mt-2" id="boxOpsiTTD">
+          <label for="bn_jenisTTD" class="form-label fw-semibold small mb-1">Jenis Tanda Tangan Kepala Puskesmas</label>
+          <select class="form-select form-select-sm" id="bn_jenisTTD">
+            <option value="srikandi" selected>Tanda Tangan Elektronik (TTE SRIKANDI - ${ttd_pengirim})</option>
+            <option value="basah">Tanda Tangan Basah (Manual / Cap Basah)</option>
+          </select>
+        </div>
         <!-- OPSI FORMAT TANDA TANGAN KAPUS (UNTUK SURAT TUGAS & SURAT KELUAR) -->
         <div class="p-2 bg-light border rounded mt-2" id="boxOpsiTTD">
           <label class="form-label fw-bold small mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
