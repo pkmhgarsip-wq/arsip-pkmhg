@@ -1014,41 +1014,46 @@
                 <input type="date" id="bnkir_tglSurat" class="form-control form-control-sm">
               </div>
             </div>
-            <!-- BAGIAN ALAMAT TERSTRUKTUR -->
-            <div class="mb-2">
-              <label class="form-label fw-semibold small mb-1">Alamat Lengkap</label>
-              <div class="row g-2">
-                <div class="col-md-5">
-                  <div class="input-group input-group-sm">
-                    <span class="input-group-text">Desa</span>
-                    <input type="text" class="form-control" id="bnkir_desa" placeholder="Contoh: Haur Gading">
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="input-group input-group-sm">
-                    <span class="input-group-text">RT/RW</span>
-                    <input type="text" class="form-control" id="bnkir_rtrw" placeholder="003/000">
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="input-group input-group-sm">
-                    <span class="input-group-text">Kec.</span>
-                    <input type="text" class="form-control" id="bnkir_kecamatan" value="Haur Gading" placeholder="Haur Gading">
-                  </div>
+           <!-- BAGIAN ALAMAT LENGKAP (4 KOLOM, BISA DIEDIT SEMUA) -->
+          <div class="mb-2">
+            <label class="form-label fw-semibold small mb-1">Alamat Lengkap</label>
+            <div class="row g-2 mb-1">
+              <div class="col-md-7">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">Desa</span>
+                  <input type="text" class="form-control" id="bnkir_desa" placeholder="Contoh: Haur Gading">
                 </div>
               </div>
-              <div class="form-text small text-muted">Otomatis diformat menjadi: Desa ... RT/RW ... (baris 1) &amp; Kec. ..., Kab. Hulu Sungai Utara (baris 2).</div>
+              <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">RT/RW</span>
+                  <input type="text" class="form-control" id="bnkir_rtrw" placeholder="003/000">
+                </div>
+              </div>
             </div>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">Kec.</span>
+                  <input type="text" class="form-control" id="bnkir_kecamatan" value="Haur Gading" placeholder="Haur Gading">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">Kab.</span>
+                  <input type="text" class="form-control" id="bnkir_kabupaten" value="Hulu Sungai Utara" placeholder="Hulu Sungai Utara">
+                </div>
+              </div>
+            </div>
+            <div class="form-text small text-muted">Otomatis diformat menjadi: Desa ... RT/RW ... (baris 1) &amp; Kec. ..., Kab. ... (baris 2).</div>
+          </div>
           <div class="p-2 bg-light border rounded mb-2">
             <div class="fw-bold small text-success mb-1">Hasil Pemeriksaan & Keperluan</div>
-            <!-- BAGIAN KEPERLUAN DENGAN AWALAN OTOMATIS -->
-            <div class="mb-2">
-              <label class="form-label fw-semibold small mb-1">Keperluan</label>
-              <div class="input-group input-group-sm">
-                <span class="input-group-text bg-light fw-semibold">Melengkapi Persyaratan Untuk</span>
-                <input type="text" class="form-control" id="bnkir_keperluan" placeholder="Contoh: Mengikuti Tes CPNS / Melamar Pekerjaan">
-              </div>
-            </div>
+          <!-- BAGIAN KEPERLUAN (1 INPUT UTUH, DEFAULT TERISI TAPI BEBAS DIEDIT) -->
+          <div class="mb-2">
+            <label class="form-label fw-semibold small mb-1">Keperluan <span class="text-muted fw-normal">(Teks awalan bisa langsung dilanjutkan atau dihapus/diubah)</span></label>
+            <input type="text" class="form-control form-control-sm" id="bnkir_keperluan" value="Melengkapi Persyaratan Untuk ">
+          </div>
             <div class="row g-2">
               <div class="col-6 col-md-2">
                 <label class="form-label small mb-0">BB (Kg)</label>
@@ -2429,28 +2434,36 @@ function bukaModalBuatSuratKIR(rowIdx) {
   document.getElementById('bnkir_jk').value = 'Laki-laki';
   document.getElementById('bnkir_pekerjaan').value = '-';
 
-  // Parsing otomatis data alamat dari Google Sheets (d[4]) ke field Desa, RT/RW, Kecamatan
+  // Parsing otomatis data alamat dari Google Sheets (d[4]) ke field Desa, RT/RW, Kecamatan, Kabupaten
   let rawAlamat = String(d[4] || '').trim();
-  let desa = '', rtrw = '', kec = 'Haur Gading';
+  let desa = '', rtrw = '', kec = 'Haur Gading', kab = 'Hulu Sungai Utara';
 
   let matchDesa = rawAlamat.match(/desa\s+([^,\n]+?)(?=\s+rt|\s*,|$)/i);
   let matchRtRw = rawAlamat.match(/rt\/?rw\s*([0-9./-]+)/i) || rawAlamat.match(/rt\s*([0-9./-]+)/i);
   let matchKec  = rawAlamat.match(/kec(?:amatan)?\.?\s+([^,\n]+)/i);
+  let matchKab  = rawAlamat.match(/kab(?:upaten)?\.?\s+([^,\n]+)/i);
 
   if (matchDesa) desa = matchDesa[1].trim();
-  else if (!matchRtRw && !matchKec) desa = rawAlamat; // Jika di sheet hanya ditulis nama desa saja
+  else if (!matchRtRw && !matchKec && !matchKab) desa = rawAlamat;
 
   if (matchRtRw) rtrw = matchRtRw[1].trim();
   if (matchKec)  kec  = matchKec[1].trim();
+  if (matchKab)  kab  = matchKab[1].trim();
 
   document.getElementById('bnkir_desa').value = desa;
   document.getElementById('bnkir_rtrw').value = rtrw;
   document.getElementById('bnkir_kecamatan').value = kec;
+  document.getElementById('bnkir_kabupaten').value = kab;
 
-  // Bersihkan awalan "Melengkapi Persyaratan Untuk" jika di sheet sudah tertulis
-  let rawKeperluan = String(d[6] || '').trim();
-  let keperluanLanjutan = rawKeperluan.replace(/^["“]?melengkapi persyaratan untuk\s*/i, '').replace(/["”]$/, '');
-  document.getElementById('bnkir_keperluan').value = keperluanLanjutan;
+  // Isi default Keperluan dengan awalan "Melengkapi Persyaratan Untuk " + data dari sheet (bebas diedit)
+  let rawKeperluan = String(d[6] || '').trim().replace(/^["“]|["”]$/g, '');
+  if (!rawKeperluan) {
+    document.getElementById('bnkir_keperluan').value = 'Melengkapi Persyaratan Untuk ';
+  } else if (/^melengkapi persyaratan untuk/i.test(rawKeperluan)) {
+    document.getElementById('bnkir_keperluan').value = rawKeperluan;
+  } else {
+    document.getElementById('bnkir_keperluan').value = `Melengkapi Persyaratan Untuk ${rawKeperluan}`;
+  }
 
   document.getElementById('bnkir_tglSurat').value = formatDateForInput(d[5]);
   document.getElementById('bnkir_bb').value = '';
@@ -2717,44 +2730,43 @@ function cetakNaskahSuratResmi() {
 
         ${buatBlokTtdKapus(tglSurat)}
       `;
-    } else if (jenis === 'kir') {
-      let keyDokter = document.getElementById('bnkir_dokter').value;
-      let dok = DATA_DOKTER_KIR[keyDokter] || DATA_DOKTER_KIR.nonni;
-      let noSurat = document.getElementById('bnkir_noSurat').value;
-      let noSip = document.getElementById('bnkir_noSip').value;
-      let nipDokter = document.getElementById('bnkir_nipDokter').value.trim();
-    
-      let nama = document.getElementById('bnkir_nama').value;
-      let tempatLahir = document.getElementById('bnkir_tempatLahir').value.trim();
-      let tglLahirFmt = formatTanggalIndo(document.getElementById('bnkir_tglLahir').value);
-      let ttlGabung = tempatLahir ? `${tempatLahir}, ${tglLahirFmt}` : tglLahirFmt;
-      let jk = document.getElementById('bnkir_jk').value;
-      let pekerjaan = document.getElementById('bnkir_pekerjaan').value || '-';
-    
-      // Gabungkan Alamat menjadi 2 baris sesuai template cetak
-      let desa = document.getElementById('bnkir_desa').value.trim();
-      let rtrw = document.getElementById('bnkir_rtrw').value.trim();
-      let kec  = document.getElementById('bnkir_kecamatan').value.trim();
-    
-      let barisAlamat1 = `Desa ${desa || '-'} RT/RW ${rtrw || '000/000'}`;
-      let barisAlamat2 = `Kec. ${kec || 'Haur Gading'}, Kab. Hulu Sungai Utara`;
-      let alamat = `${barisAlamat1}<br>${barisAlamat2}`;
-    
-      let statusHtml = `<b><i><u>BAIK / KURANG BAIK KESEHATANNYA</u></i></b>`;
-    
-      // Gabungkan Keperluan dengan awalan baku
-      let keperluanIsi = document.getElementById('bnkir_keperluan').value.trim();
-      keperluanIsi = keperluanIsi.replace(/^["“]?melengkapi persyaratan untuk\s*/i, '').replace(/["”]$/, '');
-      let keperluan = keperluanIsi ? `Melengkapi Persyaratan Untuk ${keperluanIsi}` : 'Melengkapi Persyaratan Untuk ...';
-    
-      let bb = document.getElementById('bnkir_bb').value || '-';
-      let tb = document.getElementById('bnkir_tb').value || '-';
-      let lp = document.getElementById('bnkir_lp').value || '-';
-      let goldar = document.getElementById('bnkir_goldar').value || '-';
-      let td = document.getElementById('bnkir_td').value || '-';
-      let tglSurat = formatTanggalIndo(document.getElementById('bnkir_tglSurat').value);
-    
-      let barisNipHtml = nipDokter ? `<div>NIP. ${nipDokter}</div>` : '';
+  } else if (jenis === 'kir') {
+  let keyDokter = document.getElementById('bnkir_dokter').value;
+  let dok = DATA_DOKTER_KIR[keyDokter] || DATA_DOKTER_KIR.nonni;
+  let noSurat = document.getElementById('bnkir_noSurat').value;
+  let noSip = document.getElementById('bnkir_noSip').value;
+  let nipDokter = document.getElementById('bnkir_nipDokter').value.trim();
+
+  let nama = document.getElementById('bnkir_nama').value;
+  let tempatLahir = document.getElementById('bnkir_tempatLahir').value.trim();
+  let tglLahirFmt = formatTanggalIndo(document.getElementById('bnkir_tglLahir').value);
+  let ttlGabung = tempatLahir ? `${tempatLahir}, ${tglLahirFmt}` : tglLahirFmt;
+  let jk = document.getElementById('bnkir_jk').value;
+  let pekerjaan = document.getElementById('bnkir_pekerjaan').value || '-';
+
+  // Gabungkan 4 kolom alamat menjadi 2 baris sesuai format cetak
+  let desa = document.getElementById('bnkir_desa').value.trim();
+  let rtrw = document.getElementById('bnkir_rtrw').value.trim();
+  let kec  = document.getElementById('bnkir_kecamatan').value.trim();
+  let kab  = document.getElementById('bnkir_kabupaten').value.trim();
+
+  let barisAlamat1 = `Desa ${desa || '-'} RT/RW ${rtrw || '000/000'}`;
+  let barisAlamat2 = `Kec. ${kec || 'Haur Gading'}, Kab. ${kab || 'Hulu Sungai Utara'}`;
+  let alamat = `${barisAlamat1}<br>${barisAlamat2}`;
+
+  let statusHtml = `<b><i><u>BAIK / KURANG BAIK KESEHATANNYA</u></i></b>`;
+
+  // Ambil langsung dari input keperluan yang sudah diedit petugas
+  let keperluan = document.getElementById('bnkir_keperluan').value.trim() || '-';
+
+  let bb = document.getElementById('bnkir_bb').value || '-';
+  let tb = document.getElementById('bnkir_tb').value || '-';
+  let lp = document.getElementById('bnkir_lp').value || '-';
+  let goldar = document.getElementById('bnkir_goldar').value || '-';
+  let td = document.getElementById('bnkir_td').value || '-';
+  let tglSurat = formatTanggalIndo(document.getElementById('bnkir_tglSurat').value);
+
+  let barisNipHtml = nipDokter ? `<div>NIP. ${nipDokter}</div>` : '';
 
       isiBodyHtml = `
         <div style="text-align: center; margin-bottom: 16px;">
