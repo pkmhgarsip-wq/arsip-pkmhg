@@ -968,6 +968,7 @@
             <div class="col-md-6">
               <label class="form-label fw-bold small">Tanggal Ditetapkan Surat</label>
               <input type="date" id="bnk_tglSurat" class="form-control form-control-sm">
+              <input type="date" id="bnk_tglSurat" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()">
             </div>
           </div>
 
@@ -1066,18 +1067,22 @@
       <label class="form-label small mb-0">Tgl Perkiraan Persalinan (HPL)</label>
       <input type="date" id="bnh_hpl" class="form-control form-control-sm">
     </div>
+    <!-- Input HPHT -->
     <div class="col-md-4">
       <label class="form-label small mb-0">Hari Pertama Haid Terakhir (HPHT)</label>
-      <input type="date" id="bnh_hpht" class="form-control form-control-sm">
+      <input type="date" id="bnh_hpht" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()">
     </div>
-    <div class="col-md-6">
-      <label class="form-label small mb-0">Mulai Cuti Bersalin</label>
-      <input type="date" id="bnh_cutiMulai" class="form-control form-control-sm">
-    </div>
-    <div class="col-md-6">
-      <label class="form-label small mb-0">Selesai Cuti Bersalin</label>
-      <input type="date" id="bnh_cutiSelesai" class="form-control form-control-sm">
-    </div>
+      <!-- Input Mulai Cuti Bersalin -->
+      <div class="col-md-6">
+        <label class="form-label small mb-0">Mulai Cuti Bersalin</label>
+        <input type="date" id="bnh_cutiMulai" class="form-control form-control-sm" onchange="hitungSelesaiCutiOtomatis()">
+      </div>
+      
+      <!-- Input Selesai Cuti Bersalin -->
+      <div class="col-md-6">
+        <label class="form-label small mb-0">Selesai Cuti Bersalin <span class="text-muted">(Otomatis +3 bulan)</span></label>
+        <input type="date" id="bnh_cutiSelesai" class="form-control form-control-sm">
+      </div>
   </div>
 </div>
 
@@ -3426,6 +3431,59 @@ function formatInputTanggalKIR(el) {
   }
 
   el.value = hasil;
+}
+// Helper format objek Date lokal ke yyyy-mm-dd tanpa pergeseran zona waktu
+function toInputDateLocal(dateObj) {
+  let y = dateObj.getFullYear();
+  let m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  let d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// 1. Hitung Otomatis HPL, Usia Kehamilan, & Jadwal Cuti dari HPHT
+function hitungOtomatisKehamilan() {
+  let hphtVal = document.getElementById('bnh_hpht')?.value;
+  if (!hphtVal) return;
+
+  let hpht = new Date(hphtVal + 'T00:00:00');
+  if (isNaN(hpht.getTime())) return;
+
+  // A. Hitung HPL (HPHT + 280 hari / 40 minggu)
+  let hpl = new Date(hpht);
+  hpl.setDate(hpl.getDate() + 280);
+  document.getElementById('bnh_hpl').value = toInputDateLocal(hpl);
+
+  // B. Hitung Usia Kehamilan berdasarkan Tanggal Pemeriksaan / Tanggal Surat
+  let tglPeriksaVal = document.getElementById('bnk_tglSurat')?.value;
+  let tglPeriksa = tglPeriksaVal ? new Date(tglPeriksaVal + 'T00:00:00') : new Date();
+  let selisihHari = Math.floor((tglPeriksa - hpht) / (1000 * 60 * 60 * 24));
+
+  if (selisihHari >= 0) {
+    let minggu = Math.round(selisihHari / 7);
+    document.getElementById('bnh_usia1').value = `${minggu} Minggu`;
+    document.getElementById('bnh_usia2').value = `${minggu} Minggu`;
+  }
+
+  // C. Otomatis isi Mulai Cuti (HPL - 14 hari / 2 minggu sebelum HPL)
+  let mulaiCuti = new Date(hpl);
+  mulaiCuti.setDate(mulaiCuti.getDate() - 14);
+  document.getElementById('bnh_cutiMulai').value = toInputDateLocal(mulaiCuti);
+
+  // D. Hitung Selesai Cuti (+3 bulan kalender)
+  hitungSelesaiCutiOtomatis();
+}
+
+// 2. Hitung Otomatis Tanggal Selesai Cuti (+3 Bulan Kalender dari Mulai Cuti)
+function hitungSelesaiCutiOtomatis() {
+  let mulaiVal = document.getElementById('bnh_cutiMulai')?.value;
+  if (!mulaiVal) return;
+
+  let mulai = new Date(mulaiVal + 'T00:00:00');
+  if (isNaN(mulai.getTime())) return;
+
+  let selesai = new Date(mulai);
+  selesai.setMonth(selesai.getMonth() + 3);
+  document.getElementById('bnh_cutiSelesai').value = toInputDateLocal(selesai);
 }
 </script>
 </body>
