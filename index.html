@@ -1232,7 +1232,58 @@
             </div>
           </div>
         </div>
-        
+        <!-- PEMERIKSAAN TAMBAHAN OPSIONAL (GDS, HIV, HEPATITIS B, TB) -->
+<div class="mt-2 pt-2 border-top">
+  <label class="form-label fw-semibold small mb-1 text-success">Pemeriksaan Tambahan <span class="text-muted fw-normal">(Centang jika diperlukan)</span></label>
+  <div class="d-flex flex-wrap gap-3 mb-2 small">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="chk_gds" onchange="togglePemeriksaanTambahanKIR()">
+      <label class="form-check-label" for="chk_gds">GDS</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="chk_hiv" onchange="togglePemeriksaanTambahanKIR()">
+      <label class="form-check-label" for="chk_hiv">Tes HIV</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="chk_hep" onchange="togglePemeriksaanTambahanKIR()">
+      <label class="form-check-label" for="chk_hep">Hepatitis B</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="chk_tb" onchange="togglePemeriksaanTambahanKIR()">
+      <label class="form-check-label" for="chk_tb">Skrining TB</label>
+    </div>
+  </div>
+
+  <!-- Input GDS & HIV (Sejajar dalam tabel) -->
+  <div class="row g-2 mb-1">
+    <div class="col-md-6" id="box_gds" style="display: none;">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">GDS</span>
+        <input type="text" id="bnkir_gds" class="form-control" placeholder="Contoh: 94">
+        <span class="input-group-text">mg/dl</span>
+      </div>
+    </div>
+    <div class="col-md-6" id="box_hiv" style="display: none;">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">Tes HIV</span>
+        <select id="bnkir_hiv" class="form-select">
+          <option value="NON REAKTIF" selected>NON REAKTIF</option>
+          <option value="REAKTIF">REAKTIF</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Hepatitis B & TB (Poin kalimat di bawah tabel) -->
+  <div id="box_hep" class="mb-1" style="display: none;">
+    <label class="form-label small mb-0 text-muted">Keterangan Hepatitis B (Dapat diedit)</label>
+    <input type="text" id="bnkir_hep" class="form-control form-control-sm" value="Hasil Pemeriksaan Hepatitis B dinyatakan tidak menderita Hepatitis B dengan hasil Non Reaktif">
+  </div>
+  <div id="box_tb" class="mb-1" style="display: none;">
+    <label class="form-label small mb-0 text-muted">Keterangan Skrining TB (Dapat diedit)</label>
+    <input type="text" id="bnkir_tb_ket" class="form-control form-control-sm" value="Dari Hasil Skrining TB dinyatakan tidak terduga TB.">
+  </div>
+</div>
         <!-- OPSI FORMAT TANDA TANGAN KAPUS (UNTUK SURAT TUGAS & SURAT KELUAR) -->
         <div class="p-2 bg-light border rounded mt-2" id="boxOpsiTTD">
           <label class="form-label fw-bold small mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
@@ -2638,6 +2689,12 @@ function bukaModalBuatSuratKIR(rowIdx) {
   document.getElementById('bnkir_td').value = '120 / 80';
 
   ubahDokterKIR();
+  document.getElementById('chk_gds').checked = false;
+  document.getElementById('chk_hiv').checked = false;
+  document.getElementById('chk_hep').checked = false;
+  document.getElementById('chk_tb').checked  = false;
+  document.getElementById('bnkir_gds').value = '';
+  togglePemeriksaanTambahanKIR();
   modalBuatNaskahObj.show();
 }
 function ubahJenisKIR() {
@@ -3000,6 +3057,28 @@ function cetakNaskahSuratResmi() {
     let td = document.getElementById('bnkir_td').value || '-';
     let tglSurat = formatTanggalIndo(document.getElementById('bnkir_tglSurat').value);
 
+    // Pemeriksaan Tambahan Opsional (GDS, Tes HIV, Hepatitis B, Skrining TB)
+    let pakaiGds = document.getElementById('chk_gds')?.checked;
+    let pakaiHiv = document.getElementById('chk_hiv')?.checked;
+    let pakaiHep = document.getElementById('chk_hep')?.checked;
+    let pakaiTb  = document.getElementById('chk_tb')?.checked;
+
+    let valGds = document.getElementById('bnkir_gds')?.value.trim() || '-';
+    let valHiv = document.getElementById('bnkir_hiv')?.value.trim() || 'NON REAKTIF';
+    let valHep = document.getElementById('bnkir_hep')?.value.trim() || '';
+    let valTb  = document.getElementById('bnkir_tb_ket')?.value.trim() || '';
+
+    let barisGdsHtml = pakaiGds ? `<tr><td style="padding: 1px 0;">GDS</td><td>:</td><td>${valGds} mg/dl</td></tr>` : '';
+    let barisHivHtml = pakaiHiv ? `<tr><td style="padding: 1px 0;">Tes HIV</td><td>:</td><td>${valHiv}</td></tr>` : '';
+
+    let poinTambahan = [];
+    if (pakaiHep && valHep) poinTambahan.push(`<tr><td style="width: 18px; vertical-align: top;">-</td><td style="vertical-align: top;">${valHep}</td></tr>`);
+    if (pakaiTb && valTb)   poinTambahan.push(`<tr><td style="width: 18px; vertical-align: top;">-</td><td style="vertical-align: top;">${valTb}</td></tr>`);
+
+    let blokPoinTambahanHtml = poinTambahan.length > 0
+      ? `<table style="width: 100%; border-collapse: collapse; margin-top: 8px;">${poinTambahan.join('')}</table>`
+      : '';
+
     let barisNipHtml = nipDokter ? `<div>NIP. ${nipDokter}</div>` : '';
 
     isiBodyHtml = `
@@ -3034,10 +3113,13 @@ function cetakNaskahSuratResmi() {
         <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
           <tr><td style="width: 165px; padding: 1px 0;">Berat Badan</td><td style="width: 15px;">:</td><td>${bb} Kg</td></tr>
           <tr><td style="padding: 1px 0;">Tinggi Badan</td><td>:</td><td>${tb} Cm</td></tr>
-          <tr><td style="padding: 1px 0;">Tekanan Darah</td><td>:</td><td>${td} mmHg</td></tr>
+          <tr><td style="padding: 1px 0;">Lp</td><td>:</td><td>${lp} Cm</td></tr>
           <tr><td style="padding: 1px 0;">Golongan Darah</td><td>:</td><td>“ ${goldar} ”</td></tr>
-          <tr><td style="padding: 1px 0;">Lingkar Perut</td><td>:</td><td>${lp} cm</td></tr>
+          ${barisGdsHtml}
+          <tr><td style="padding: 1px 0;">Tekanan Darah</td><td>:</td><td>${td} mmHg</td></tr>
+          ${barisHivHtml}
         </table>
+        ${blokPoinTambahanHtml}
       </div>
 
       <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
@@ -3484,6 +3566,12 @@ function hitungSelesaiCutiOtomatis() {
   let selesai = new Date(mulai);
   selesai.setMonth(selesai.getMonth() + 3);
   document.getElementById('bnh_cutiSelesai').value = toInputDateLocal(selesai);
+}
+function togglePemeriksaanTambahanKIR() {
+  document.getElementById('box_gds').style.display = document.getElementById('chk_gds').checked ? 'block' : 'none';
+  document.getElementById('box_hiv').style.display = document.getElementById('chk_hiv').checked ? 'block' : 'none';
+  document.getElementById('box_hep').style.display = document.getElementById('chk_hep').checked ? 'block' : 'none';
+  document.getElementById('box_tb').style.display  = document.getElementById('chk_tb').checked  ? 'block' : 'none';
 }
 </script>
 </body>
