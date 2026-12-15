@@ -3081,60 +3081,60 @@ function cetakNaskahSuratResmi() {
 
     let barisNipHtml = nipDokter ? `<div>NIP. ${nipDokter}</div>` : '';
 
-    isiBodyHtml = `
-      ${kopSuratHtml}
-      <div style="text-align: center; margin-bottom: 16px;">
-        <div style="font-weight: bold; font-size: 13pt; text-decoration: underline;">SURAT KETERANGAN BERBADAN SEHAT</div>
-        <div style="font-size: 11.5pt;">Nomor : ${noSurat}</div>
-      </div>
+isiBodyHtml = `
+  ${kopSuratHtml}
+  <div style="text-align: center; margin-bottom: 10px;">
+    <div style="font-weight: bold; font-size: 12.5pt; text-decoration: underline;">SURAT KETERANGAN BERBADAN SEHAT</div>
+    <div style="font-size: 11pt;">Nomor : ${noSurat}</div>
+  </div>
 
-      <p style="text-align: justify; line-height: 1.5; margin-bottom: 12px;">
-        Yang bertanda tangan di bawah ini <b>${dok.nama}</b> dengan <b>NO SIP. ${noSip}</b> sebagai dokter Puskesmas Haur Gading, Kecamatan Haur Gading Kabupaten Hulu Sungai Utara. Dengan ini telah melakukan pemeriksaan kesehatan kepada :
-      </p>
+  <p style="text-align: justify; line-height: 1.35; margin: 0 0 8px 0;">
+    Yang bertanda tangan di bawah ini <b>${dok.nama}</b> dengan <b>NO SIP. ${noSip}</b> sebagai dokter Puskesmas Haur Gading, Kecamatan Haur Gading Kabupaten Hulu Sungai Utara. Dengan ini telah melakukan pemeriksaan kesehatan kepada :
+  </p>
 
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; margin-left: 6px;">
-        <tr><td style="width: 185px; padding: 2px 0; vertical-align: top;">Nama</td><td style="width: 15px; vertical-align: top;">:</td><td style="font-weight: bold;">${nama}</td></tr>
-        <tr><td style="padding: 2px 0; vertical-align: top;">Tempat/Tanggal Lahir</td><td style="vertical-align: top;">:</td><td>${ttlGabung}</td></tr>
-        <tr><td style="padding: 2px 0; vertical-align: top;">Jenis Kelamin</td><td style="vertical-align: top;">:</td><td>${jk}</td></tr>
-        <tr><td style="padding: 2px 0; vertical-align: top;">Pekerjaan</td><td style="vertical-align: top;">:</td><td>${pekerjaan}</td></tr>
-        <tr><td style="padding: 2px 0; vertical-align: top;">Alamat</td><td style="vertical-align: top;">:</td><td>${alamat}</td></tr>
+  <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px; margin-left: 6px;">
+    <tr><td style="width: 185px; padding: 1px 0; vertical-align: top;">Nama</td><td style="width: 15px; vertical-align: top;">:</td><td style="font-weight: bold;">${nama}</td></tr>
+    <tr><td style="padding: 1px 0; vertical-align: top;">Tempat/Tanggal Lahir</td><td style="vertical-align: top;">:</td><td>${ttlGabung}</td></tr>
+    <tr><td style="padding: 1px 0; vertical-align: top;">Jenis Kelamin</td><td style="vertical-align: top;">:</td><td>${jk}</td></tr>
+    <tr><td style="padding: 1px 0; vertical-align: top;">Pekerjaan</td><td style="vertical-align: top;">:</td><td>${pekerjaan}</td></tr>
+    <tr><td style="padding: 1px 0; vertical-align: top;">Alamat</td><td style="vertical-align: top;">:</td><td>${alamat}</td></tr>
+  </table>
+
+  <p style="margin: 0 0 6px 0;">Dan berdasarkan hasil pemeriksaan yang bersangkutan dinyatakan dalam keadaan:</p>
+
+  <div style="margin-bottom: 8px; font-size: 11pt;">${statusHtml}</div>
+
+  ${blokKeperluanHtml}
+
+  <p style="margin: 0 0 8px 0;">Surat keterangan ini berlaku selama 3 (tiga) bulan terhitung sejak tanggal dikeluarkan.</p>
+
+  <div style="margin-bottom: 10px;">
+    <div>Keterangan lain-lain :</div>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
+      <tr><td style="width: 165px; padding: 1px 0;">Berat Badan</td><td style="width: 15px;">:</td><td>${bb} Kg</td></tr>
+      <tr><td style="padding: 1px 0;">Tinggi Badan</td><td>:</td><td>${tb} Cm</td></tr>
+      <tr><td style="padding: 1px 0;">Lp</td><td>:</td><td>${lp} Cm</td></tr>
+      <tr><td style="padding: 1px 0;">Golongan Darah</td><td>:</td><td>“ ${goldar} ”</td></tr>
+      ${barisGdsHtml}
+      <tr><td style="padding: 1px 0;">Tekanan Darah</td><td>:</td><td>${td} mmHg</td></tr>
+      ${barisHivHtml}
+    </table>
+    ${blokPoinTambahanHtml}
+  </div>
+
+  <div style="margin-top: 10px; display: flex; justify-content: flex-end; page-break-inside: avoid;">
+    <div style="width: 280px;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 2px;">
+        <tr><td style="width: 115px;">Dikeluarkan di</td><td style="width: 12px;">:</td><td>Haur Gading</td></tr>
+        <tr><td>Pada tanggal</td><td>:</td><td>${tglSurat}</td></tr>
       </table>
-
-      <p style="margin-bottom: 10px;">Dan berdasarkan hasil pemeriksaan yang bersangkutan dinyatakan dalam keadaan:</p>
-
-      <div style="margin-bottom: 12px; font-size: 11.5pt;">${statusHtml}</div>
-
-      ${blokKeperluanHtml}
-
-      <p style="margin-bottom: 14px;">Surat keterangan ini berlaku selama 3 (tiga) bulan terhitung sejak tanggal dikeluarkan.</p>
-
-      <div style="margin-bottom: 18px;">
-        <div>Keterangan lain-lain :</div>
-        <table style="width: 100%; border-collapse: collapse; margin-top: 2px;">
-          <tr><td style="width: 165px; padding: 1px 0;">Berat Badan</td><td style="width: 15px;">:</td><td>${bb} Kg</td></tr>
-          <tr><td style="padding: 1px 0;">Tinggi Badan</td><td>:</td><td>${tb} Cm</td></tr>
-          <tr><td style="padding: 1px 0;">Lp</td><td>:</td><td>${lp} Cm</td></tr>
-          <tr><td style="padding: 1px 0;">Golongan Darah</td><td>:</td><td>“ ${goldar} ”</td></tr>
-          ${barisGdsHtml}
-          <tr><td style="padding: 1px 0;">Tekanan Darah</td><td>:</td><td>${td} mmHg</td></tr>
-          ${barisHivHtml}
-        </table>
-        ${blokPoinTambahanHtml}
-      </div>
-
-      <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
-        <div style="width: 280px;">
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 2px;">
-            <tr><td style="width: 115px;">Dikeluarkan di</td><td style="width: 12px;">:</td><td>Haur Gading</td></tr>
-            <tr><td>Pada tanggal</td><td>:</td><td>${tglSurat}</td></tr>
-          </table>
-          <div>Dokter Puskesmas Haur Gading</div>
-          <div style="height: 70px;"></div>
-          <div style="font-weight: bold; text-decoration: underline;">${dok.nama}</div>
-          ${barisNipHtml}
-        </div>
-      </div>
-    `;
+      <div>Dokter Puskesmas Haur Gading</div>
+      <div style="height: 55px;"></div>
+      <div style="font-weight: bold; text-decoration: underline;">${dok.nama}</div>
+      ${barisNipHtml}
+    </div>
+  </div>
+`;
   } else {
     // SURAT KELUAR (SURAT KETERANGAN SIKON / UMUM / SURAT KETERANGAN HAMIL)
     let tpl = document.getElementById('bnk_template')?.value || 'keterangan_sikon';
@@ -3312,29 +3312,29 @@ function cetakNaskahSuratResmi() {
     <html>
     <head>
       <title>Cetak Naskah Surat - Puskesmas Haur Gading</title>
-      <style>
-        @page { size: A4 portrait; margin: 18mm 20mm 18mm 22mm; }
-        body {
-          font-family: Arial, Helvetica, sans-serif;
-          font-size: 11.5pt;
-          color: #000;
-          line-height: 1.45;
-          margin: 0;
-          padding: 0;
-        }
-        .kop-surat {
-          display: flex;
-          align-items: center;
-          border-bottom: 3px solid #000;
-          padding-bottom: 8px;
-          margin-bottom: 18px;
-        }
-        .kop-teks {
-          flex: 1;
-          text-align: center;
-          padding-right: 20px;
-        }
-      </style>
+    <style>
+      @page { size: A4 portrait; margin: 12mm 18mm 12mm 20mm; }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11pt;
+        color: #000;
+        line-height: 1.32;
+        margin: 0;
+        padding: 0;
+      }
+      .kop-surat {
+        display: flex;
+        align-items: center;
+        border-bottom: 3px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+      .kop-teks {
+        flex: 1;
+        text-align: center;
+        padding-right: 20px;
+      }
+    </style>
     </head>
     <body>
       ${isiBodyHtml}
