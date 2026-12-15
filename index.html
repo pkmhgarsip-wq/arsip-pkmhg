@@ -943,7 +943,7 @@
           </div>
         </div>
 
-        <!-- BAGIAN 2: FORM KHUSUS SURAT KELUAR (SURAT KETERANGAN / SURAT UMUM) -->
+<!-- BAGIAN 2: FORM KHUSUS SURAT KELUAR (SURAT KETERANGAN / SURAT UMUM) -->
         <div id="formNaskahKeluar" style="display: none;">
           <div class="row g-2 mb-2">
             <div class="col-md-6">
@@ -967,7 +967,6 @@
             </div>
             <div class="col-md-6">
               <label class="form-label fw-bold small">Tanggal Ditetapkan Surat</label>
-              <input type="date" id="bnk_tglSurat" class="form-control form-control-sm">
               <input type="date" id="bnk_tglSurat" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()">
             </div>
           </div>
@@ -985,106 +984,102 @@
             </div>
           </div>
 
+          <!-- FORM KHUSUS SURAT KETERANGAN HAMIL (2 HALAMAN - DI DALAM #formNaskahKeluar) -->
+          <div id="boxHamilFields" class="p-2 bg-light border rounded mb-2" style="display: none;">
+            <div class="fw-bold small text-success mb-2"><i class="bi bi-heart-pulse me-1"></i>Data Pemeriksaan Kehamilan &amp; Cuti Bersalin</div>
+            
+            <div class="row g-2 mb-2">
+              <div class="col-md-12">
+                <label class="form-label fw-bold small mb-0">Bidan Pemeriksa (Penanda Tangan)</label>
+                <select id="bnh_bidan" class="form-select form-select-sm"></select>
+              </div>
+            </div>
+
+            <div class="fw-bold small text-secondary mb-1">Identitas Pasien / Ibu Hamil</div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label small mb-0">Nama Pasien</label>
+                <input type="text" id="bnh_nama" class="form-control form-control-sm" placeholder="Contoh: Dewi Herlina Wati">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small mb-0">NIP Pasien <span class="text-muted">(Isi "-" jika Non-ASN)</span></label>
+                <input type="text" id="bnh_nip" class="form-control form-control-sm" placeholder="199607122020122024">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Tempat Lahir</label>
+                <input type="text" id="bnh_tempatLahir" class="form-control form-control-sm" value="Amuntai">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Tanggal Lahir</label>
+                <input type="date" id="bnh_tglLahir" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Pekerjaan</label>
+                <input type="text" id="bnh_pekerjaan" class="form-control form-control-sm" value="PNS">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Desa</label>
+                <input type="text" id="bnh_desa" class="form-control form-control-sm" placeholder="Contoh: Bayur">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small mb-0">RT/RW</label>
+                <input type="text" id="bnh_rtrw" class="form-control form-control-sm" placeholder="004/000">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small mb-0">Kecamatan</label>
+                <input type="text" id="bnh_kec" class="form-control form-control-sm" value="Haur Gading">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small mb-0">Kabupaten</label>
+                <input type="text" id="bnh_kab" class="form-control form-control-sm" value="Hulu Sungai Utara">
+              </div>
+            </div>
+
+            <div class="fw-bold small text-secondary mb-1">Data Kehamilan &amp; Cuti (Halaman 1 &amp; 2)</div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Tgl Pemeriksaan Pertama</label>
+                <input type="date" id="bnh_tglPeriksa1" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Riwayat Tingkat Kehamilan</label>
+                <input type="text" id="bnh_gpa" class="form-control form-control-sm" placeholder="Contoh: G2 P1 A0">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Usia Kehamilan (Hal. 1 / Hal. 2)</label>
+                <div class="input-group input-group-sm">
+                  <input type="text" id="bnh_usia1" class="form-control" placeholder="37 Minggu">
+                  <input type="text" id="bnh_usia2" class="form-control" placeholder="36 Minggu">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Pengobatan</label>
+                <input type="text" id="bnh_obat" class="form-control form-control-sm" value="VIT C, Fe & Kalk">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Tgl Perkiraan Persalinan (HPL)</label>
+                <input type="date" id="bnh_hpl" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small mb-0">Hari Pertama Haid Terakhir (HPHT)</label>
+                <input type="date" id="bnh_hpht" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small mb-0">Mulai Cuti Bersalin</label>
+                <input type="date" id="bnh_cutiMulai" class="form-control form-control-sm" onchange="hitungSelesaiCutiOtomatis()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small mb-0">Selesai Cuti Bersalin <span class="text-muted">(Otomatis +3 bulan)</span></label>
+                <input type="date" id="bnh_cutiSelesai" class="form-control form-control-sm">
+              </div>
+            </div>
+          </div>
+
           <div class="mb-2">
             <label class="form-label fw-bold small">Isi Paragraf Keterangan <span class="text-muted fw-normal">(Dapat diedit langsung)</span></label>
             <textarea id="bnk_isiParagraf" class="form-control form-control-sm" rows="4"></textarea>
           </div>
         </div>
-
-        <!-- FORM KHUSUS SURAT KETERANGAN HAMIL (2 HALAMAN) -->
-<div id="boxHamilFields" class="p-2 bg-light border rounded mb-2" style="display: none;">
-  <div class="fw-bold small text-success mb-2"><i class="bi bi-heart-pulse me-1"></i>Data Pemeriksaan Kehamilan &amp; Cuti Bersalin</div>
-  
-  <div class="row g-2 mb-2">
-    <div class="col-md-12">
-      <label class="form-label fw-bold small mb-0">Bidan Pemeriksa (Penanda Tangan)</label>
-      <select id="bnh_bidan" class="form-select form-select-sm"></select>
-    </div>
-  </div>
-
-  <div class="fw-bold small text-secondary mb-1">Identitas Pasien / Ibu Hamil</div>
-  <div class="row g-2 mb-2">
-    <div class="col-md-6">
-      <label class="form-label small mb-0">Nama Pasien</label>
-      <input type="text" id="bnh_nama" class="form-control form-control-sm" placeholder="Contoh: Dewi Herlina Wati">
-    </div>
-    <div class="col-md-6">
-      <label class="form-label small mb-0">NIP Pasien <span class="text-muted">(Isi "-" jika Non-ASN)</span></label>
-      <input type="text" id="bnh_nip" class="form-control form-control-sm" placeholder="199607122020122024">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Tempat Lahir</label>
-      <input type="text" id="bnh_tempatLahir" class="form-control form-control-sm" value="Amuntai">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Tanggal Lahir</label>
-      <input type="date" id="bnh_tglLahir" class="form-control form-control-sm">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Pekerjaan</label>
-      <input type="text" id="bnh_pekerjaan" class="form-control form-control-sm" value="PNS">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Desa</label>
-      <input type="text" id="bnh_desa" class="form-control form-control-sm" placeholder="Contoh: Bayur">
-    </div>
-    <div class="col-md-2">
-      <label class="form-label small mb-0">RT/RW</label>
-      <input type="text" id="bnh_rtrw" class="form-control form-control-sm" placeholder="004/000">
-    </div>
-    <div class="col-md-3">
-      <label class="form-label small mb-0">Kecamatan</label>
-      <input type="text" id="bnh_kec" class="form-control form-control-sm" value="Haur Gading">
-    </div>
-    <div class="col-md-3">
-      <label class="form-label small mb-0">Kabupaten</label>
-      <input type="text" id="bnh_kab" class="form-control form-control-sm" value="Hulu Sungai Utara">
-    </div>
-  </div>
-
-  <div class="fw-bold small text-secondary mb-1">Data Kehamilan &amp; Cuti (Halaman 1 &amp; 2)</div>
-  <div class="row g-2 mb-2">
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Tgl Pemeriksaan Pertama</label>
-      <input type="date" id="bnh_tglPeriksa1" class="form-control form-control-sm">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Riwayat Tingkat Kehamilan</label>
-      <input type="text" id="bnh_gpa" class="form-control form-control-sm" placeholder="Contoh: G2 P1 A0">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Usia Kehamilan (Hal. 1 / Hal. 2)</label>
-      <div class="input-group input-group-sm">
-        <input type="text" id="bnh_usia1" class="form-control" placeholder="37 Minggu">
-        <input type="text" id="bnh_usia2" class="form-control" placeholder="36 Minggu">
-      </div>
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Pengobatan</label>
-      <input type="text" id="bnh_obat" class="form-control form-control-sm" value="VIT C, Fe & Kalk">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Tgl Perkiraan Persalinan (HPL)</label>
-      <input type="date" id="bnh_hpl" class="form-control form-control-sm">
-    </div>
-    <!-- Input HPHT -->
-    <div class="col-md-4">
-      <label class="form-label small mb-0">Hari Pertama Haid Terakhir (HPHT)</label>
-      <input type="date" id="bnh_hpht" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()">
-    </div>
-      <!-- Input Mulai Cuti Bersalin -->
-      <div class="col-md-6">
-        <label class="form-label small mb-0">Mulai Cuti Bersalin</label>
-        <input type="date" id="bnh_cutiMulai" class="form-control form-control-sm" onchange="hitungSelesaiCutiOtomatis()">
-      </div>
-      
-      <!-- Input Selesai Cuti Bersalin -->
-      <div class="col-md-6">
-        <label class="form-label small mb-0">Selesai Cuti Bersalin <span class="text-muted">(Otomatis +3 bulan)</span></label>
-        <input type="date" id="bnh_cutiSelesai" class="form-control form-control-sm">
-      </div>
-  </div>
-</div>
 
         <!-- BAGIAN 3: FORM KHUSUS SURAT KIR SEHAT -->
         <div id="formNaskahKIR" style="display: none;">
@@ -1197,7 +1192,6 @@
               <label class="form-label fw-semibold small mb-1">Keperluan <span class="text-muted fw-normal">(Teks awalan bisa langsung dilanjutkan atau dihapus/diubah)</span></label>
               <input type="text" class="form-control form-control-sm" id="bnkir_keperluan" value="Melengkapi Persyaratan Untuk ">
             </div>
-            <!-- TAMBAHKAN TEPAT DI BAWAH INPUT #bnkir_keperluan -->
             <div class="mb-2" id="boxRekomendasiCatin" style="display: none;">
               <label class="form-label fw-semibold small mb-1 text-primary">Rekomendasi untuk Catin <span class="text-muted fw-normal">(Dapat diedit)</span></label>
               <textarea id="bnkir_rekomendasiCatin" class="form-control form-control-sm" rows="2">Disarankan untuk menunda kehamilan calon Istri sampai berusia minimal 20 Tahun untuk mengurangi resiko kehamilan yang berbahaya</textarea>
@@ -1230,60 +1224,60 @@
                 <input type="text" id="bnkir_td" class="form-control form-control-sm" placeholder="120 / 80">
               </div>
             </div>
+
+            <!-- PEMERIKSAAN TAMBAHAN OPSIONAL (DI DALAM #formNaskahKIR) -->
+            <div class="mt-2 pt-2 border-top">
+              <label class="form-label fw-semibold small mb-1 text-success">Pemeriksaan Tambahan <span class="text-muted fw-normal">(Centang jika diperlukan)</span></label>
+              <div class="d-flex flex-wrap gap-3 mb-2 small">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="chk_gds" onchange="togglePemeriksaanTambahanKIR()">
+                  <label class="form-check-label" for="chk_gds">GDS</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="chk_hiv" onchange="togglePemeriksaanTambahanKIR()">
+                  <label class="form-check-label" for="chk_hiv">Tes HIV</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="chk_hep" onchange="togglePemeriksaanTambahanKIR()">
+                  <label class="form-check-label" for="chk_hep">Hepatitis B</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="chk_tb" onchange="togglePemeriksaanTambahanKIR()">
+                  <label class="form-check-label" for="chk_tb">Skrining TB</label>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-1">
+                <div class="col-md-6" id="box_gds" style="display: none;">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">GDS</span>
+                    <input type="text" id="bnkir_gds" class="form-control" placeholder="Contoh: 94">
+                    <span class="input-group-text">mg/dl</span>
+                  </div>
+                </div>
+                <div class="col-md-6" id="box_hiv" style="display: none;">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">Tes HIV</span>
+                    <select id="bnkir_hiv" class="form-select">
+                      <option value="NON REAKTIF" selected>NON REAKTIF</option>
+                      <option value="REAKTIF">REAKTIF</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="box_hep" class="mb-1" style="display: none;">
+                <label class="form-label small mb-0 text-muted">Keterangan Hepatitis B (Dapat diedit)</label>
+                <input type="text" id="bnkir_hep" class="form-control form-control-sm" value="Hasil Pemeriksaan Hepatitis B dinyatakan tidak menderita Hepatitis B dengan hasil Non Reaktif">
+              </div>
+              <div id="box_tb" class="mb-1" style="display: none;">
+                <label class="form-label small mb-0 text-muted">Keterangan Skrining TB (Dapat diedit)</label>
+                <input type="text" id="bnkir_tb_ket" class="form-control form-control-sm" value="Dari Hasil Skrining TB dinyatakan tidak terduga TB.">
+              </div>
+            </div>
           </div>
-        </div>
-        <!-- PEMERIKSAAN TAMBAHAN OPSIONAL (GDS, HIV, HEPATITIS B, TB) -->
-<div class="mt-2 pt-2 border-top">
-  <label class="form-label fw-semibold small mb-1 text-success">Pemeriksaan Tambahan <span class="text-muted fw-normal">(Centang jika diperlukan)</span></label>
-  <div class="d-flex flex-wrap gap-3 mb-2 small">
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="chk_gds" onchange="togglePemeriksaanTambahanKIR()">
-      <label class="form-check-label" for="chk_gds">GDS</label>
-    </div>
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="chk_hiv" onchange="togglePemeriksaanTambahanKIR()">
-      <label class="form-check-label" for="chk_hiv">Tes HIV</label>
-    </div>
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="chk_hep" onchange="togglePemeriksaanTambahanKIR()">
-      <label class="form-check-label" for="chk_hep">Hepatitis B</label>
-    </div>
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" id="chk_tb" onchange="togglePemeriksaanTambahanKIR()">
-      <label class="form-check-label" for="chk_tb">Skrining TB</label>
-    </div>
-  </div>
+        </div><!-- PENUTUP #formNaskahKIR -->
 
-  <!-- Input GDS & HIV (Sejajar dalam tabel) -->
-  <div class="row g-2 mb-1">
-    <div class="col-md-6" id="box_gds" style="display: none;">
-      <div class="input-group input-group-sm">
-        <span class="input-group-text">GDS</span>
-        <input type="text" id="bnkir_gds" class="form-control" placeholder="Contoh: 94">
-        <span class="input-group-text">mg/dl</span>
-      </div>
-    </div>
-    <div class="col-md-6" id="box_hiv" style="display: none;">
-      <div class="input-group input-group-sm">
-        <span class="input-group-text">Tes HIV</span>
-        <select id="bnkir_hiv" class="form-select">
-          <option value="NON REAKTIF" selected>NON REAKTIF</option>
-          <option value="REAKTIF">REAKTIF</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <!-- Input Hepatitis B & TB (Poin kalimat di bawah tabel) -->
-  <div id="box_hep" class="mb-1" style="display: none;">
-    <label class="form-label small mb-0 text-muted">Keterangan Hepatitis B (Dapat diedit)</label>
-    <input type="text" id="bnkir_hep" class="form-control form-control-sm" value="Hasil Pemeriksaan Hepatitis B dinyatakan tidak menderita Hepatitis B dengan hasil Non Reaktif">
-  </div>
-  <div id="box_tb" class="mb-1" style="display: none;">
-    <label class="form-label small mb-0 text-muted">Keterangan Skrining TB (Dapat diedit)</label>
-    <input type="text" id="bnkir_tb_ket" class="form-control form-control-sm" value="Dari Hasil Skrining TB dinyatakan tidak terduga TB.">
-  </div>
-</div>
         <!-- OPSI FORMAT TANDA TANGAN KAPUS (UNTUK SURAT TUGAS & SURAT KELUAR) -->
         <div class="p-2 bg-light border rounded mt-2" id="boxOpsiTTD">
           <label class="form-label fw-bold small mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
