@@ -6,6 +6,7 @@
   <title>SI-SURAT TU PKMHG — UPT Puskesmas Haur Gading</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="icon" type="image/png" href="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-puskesmas.png">
   <style>
     :root {
       --primary: #0f6e62;
@@ -164,10 +165,13 @@
 </head>
 <body>
 
-  <!-- SIDEBAR -->
+<!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon"><i class="bi bi-file-earmark-text"></i></div>
+    <div class="sidebar-brand d-flex align-items-center gap-2">
+      <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-puskesmas.png"
+           alt="Logo Puskesmas"
+           width="36" height="36"
+           style="background:#fff; border-radius:8px; padding:3px; object-fit:contain;">
       <div>
         <div class="fw-bold" style="font-size:0.9rem; line-height:1.1;">SI-SURAT TU</div>
         <div style="font-size:0.7rem; opacity:0.85;">PKM Haur Gading</div>
@@ -204,9 +208,15 @@
     <!-- 1. DASHBOARD -->
     <section id="page-dashboard" class="page-section active">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-          <h4 class="fw-bold mb-0">Dashboard Tata Usaha</h4>
-          <small class="text-muted">Penomoran otomatis &amp; buku agenda digital UPT Puskesmas Haur Gading.</small>
+        <div class="d-flex align-items-center gap-2">
+          <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-hsu.png"
+               alt="Logo HSU"
+               width="42" height="48"
+               style="object-fit:contain;">
+          <div>
+            <h4 class="fw-bold mb-0">Dashboard Tata Usaha</h4>
+            <small class="text-muted">Penomoran otomatis &amp; buku agenda digital UPT Puskesmas Haur Gading.</small>
+          </div>
         </div>
         <div class="d-flex gap-2 flex-wrap">
           <button class="btn btn-teal btn-sm fw-semibold" onclick="bukaHalaman('keluar')"><i class="bi bi-plus-lg me-1"></i>Surat Keluar</button>
@@ -1020,7 +1030,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL SURAT KETERANGAN HAMIL (2 HALAMAN) ==================== -->
+<!-- ==================== MODAL SURAT KETERANGAN HAMIL (2 HALAMAN) ==================== -->
   <div class="modal fade" id="modalTambahHamil" tabindex="-1">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
@@ -1038,10 +1048,17 @@
               <label class="form-label fw-bold mb-0">Tanggal Surat</label>
               <input type="date" id="bnh_tglSurat" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()">
             </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold mb-0">Bidan Pemeriksa</label>
-              <input type="text" id="bnh_bidan" class="form-control form-control-sm" list="listPegawaiDatalist" placeholder="Pilih / ketik nama bidan">
-            </div>
+<div class="col-md-4 position-relative">
+  <label class="form-label fw-bold mb-0">Bidan Pemeriksa</label>
+  <input type="text" id="bnh_bidan" class="form-control form-control-sm"
+         placeholder="Klik / ketik nama bidan..."
+         autocomplete="off"
+         oninput="filterDropdownBidan(this.value)"
+         onfocus="filterDropdownBidan(this.value)">
+  <div id="bnh_bidanDropdown"
+       class="list-group shadow position-absolute w-100 mt-1"
+       style="display:none; max-height:200px; overflow-y:auto; z-index:1060;"></div>
+</div>
           </div>
           <div class="row g-2 mb-2 p-2 bg-light border rounded">
             <div class="col-md-6"><label class="form-label mb-0 fw-bold">Nama Pasien / Ibu Hamil</label><input type="text" id="bnh_nama" class="form-control form-control-sm"></div>
@@ -1050,12 +1067,13 @@
             <div class="col-md-4"><label class="form-label mb-0">Tanggal Lahir</label><input type="date" id="bnh_tglLahir" class="form-control form-control-sm"></div>
             <div class="col-md-4"><label class="form-label mb-0">Pekerjaan</label><input type="text" id="bnh_pekerjaan" class="form-control form-control-sm" value="PNS"></div>
             <div class="col-md-6"><label class="form-label mb-0">Desa / RT-RW</label><input type="text" id="bnh_alamat" class="form-control form-control-sm" placeholder="Desa Haur Gading RT 003/000"></div>
-            <div class="col-md-6"><label class="form-label mb-0">Kec. / Kab.</label><input type="text" id="bnh_kecKab" class="form-control form-control-sm" value="Kec. Haur Gading, Kab. Hulu Sungai Utara"></div>
+            <div class="col-md-6"><label class="form-label mb-0">Kec. / Kab.</label><input type="text" id="bnh_kecKab" class="form-control form-control-sm" value="Kec. Haur Gading Kab. Hulu Sungai Utara"></div>
           </div>
           <div class="row g-2 mb-2">
-            <div class="col-md-4"><label class="form-label fw-bold mb-0">HPHT (Otomatis hitung)</label><input type="date" id="bnh_hpht" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()"></div>
-            <div class="col-md-4"><label class="form-label fw-bold mb-0">HPL (Otomatis +280 hari)</label><input type="date" id="bnh_hpl" class="form-control form-control-sm bg-light"></div>
-            <div class="col-md-4"><label class="form-label fw-bold mb-0">Usia Kehamilan</label><input type="text" id="bnh_usia" class="form-control form-control-sm" placeholder="Otomatis, cth: 36 Minggu"></div>
+            <div class="col-md-3"><label class="form-label fw-bold mb-0">Tgl Periksa Pertama</label><input type="date" id="bnh_tglPertama" class="form-control form-control-sm"></div>
+            <div class="col-md-3"><label class="form-label fw-bold mb-0">HPHT (Otomatis hitung)</label><input type="date" id="bnh_hpht" class="form-control form-control-sm" onchange="hitungOtomatisKehamilan()"></div>
+            <div class="col-md-3"><label class="form-label fw-bold mb-0">HPL (Otomatis +280 hari)</label><input type="date" id="bnh_hpl" class="form-control form-control-sm bg-light"></div>
+            <div class="col-md-3"><label class="form-label fw-bold mb-0">Usia Kehamilan</label><input type="text" id="bnh_usia" class="form-control form-control-sm" placeholder="cth: 36 Minggu"></div>
             <div class="col-md-4"><label class="form-label mb-0">Riwayat (G/P/A)</label><input type="text" id="bnh_gpa" class="form-control form-control-sm" value="G2 P1 A0"></div>
             <div class="col-md-4"><label class="form-label mb-0">Mulai Cuti Bersalin</label><input type="date" id="bnh_cutiMulai" class="form-control form-control-sm" onchange="hitungSelesaiCutiOtomatis()"></div>
             <div class="col-md-4"><label class="form-label mb-0">Selesai Cuti (+3 bulan)</label><input type="date" id="bnh_cutiSelesai" class="form-control form-control-sm bg-light"></div>
@@ -1493,6 +1511,28 @@ function isiDatalistPegawai() {
     new bootstrap.Modal(document.getElementById('modalCetakKIR')).show();
   }
 
+ function formatTglIndoKIR(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '-';
+    // Format DD/MM/YYYY atau DD-MM-YYYY -> "19 Agustus 1991"
+    let m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (m) {
+      let tgl = parseInt(m[1], 10);
+      let bln = parseInt(m[2], 10) - 1;
+      let thn = m[3];
+      if (bln >= 0 && bln < 12) return `${tgl} ${NAMA_BULAN_ID[bln]} ${thn}`;
+    }
+    // Format YYYY-MM-DD -> "19 Agustus 1991"
+    m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (m) {
+      let thn = m[1];
+      let bln = parseInt(m[2], 10) - 1;
+      let tgl = parseInt(m[3], 10);
+      if (bln >= 0 && bln < 12) return `${tgl} ${NAMA_BULAN_ID[bln]} ${thn}`;
+    }
+    return s;
+  }
+
   function prosesCetakKIR() {
     let dok = DOKTER_KIR[document.getElementById('ckir_dokter').value];
     let sipDokter = (document.getElementById('ckir_sipDokter')?.value || dok.sip || '').trim();
@@ -1507,6 +1547,9 @@ function isiDatalistPegawai() {
     let kec  = (document.getElementById('ckir_kec')?.value || '').trim();
     let kab  = (document.getElementById('ckir_kab')?.value || '').trim();
     let alamatHtml = `Desa ${desa}${rtrw ? ' RT/RW ' + rtrw : ''}<br>Kec. ${kec}, Kab. ${kab}`;
+
+    let namaPasien = (document.getElementById('ckir_nama').value || '').toUpperCase();
+    let tglLahirIndo = formatTglIndoKIR(document.getElementById('ckir_tglLahir').value);
 
     let barisGds = document.getElementById('c_chk_gds').checked ? `<tr><td>GDS</td><td>:</td><td>${document.getElementById('c_val_gds').value || '-'} mg/dl</td></tr>` : '';
     let barisHiv = document.getElementById('c_chk_hiv').checked ? `<tr><td>Tes HIV</td><td>:</td><td>${document.getElementById('c_val_hiv').value}</td></tr>` : '';
@@ -1540,8 +1583,8 @@ function isiDatalistPegawai() {
       </div>
       <p style="text-align:justify;margin:0 0 8px 0;">Yang bertanda tangan di bawah ini <b>${dok.nama}</b> dengan <b>NO SIP. ${sipDokter}</b> sebagai dokter Puskesmas Haur Gading, Kecamatan Haur Gading Kabupaten Hulu Sungai Utara. Dengan ini telah melakukan pemeriksaan kesehatan kepada :</p>
       <table style="width:100%;border-collapse:collapse;margin-bottom:8px;margin-left:6px;">
-        <tr><td style="width:185px;">Nama</td><td style="width:15px;">:</td><td><b>${document.getElementById('ckir_nama').value}</b></td></tr>
-        <tr><td>Tempat/Tanggal Lahir</td><td>:</td><td>${document.getElementById('ckir_tempat').value}, ${document.getElementById('ckir_tglLahir').value}</td></tr>
+        <tr><td style="width:185px;">Nama</td><td style="width:15px;">:</td><td><b>${namaPasien}</b></td></tr>
+        <tr><td>Tempat/Tanggal Lahir</td><td>:</td><td>${document.getElementById('ckir_tempat').value}, ${tglLahirIndo}</td></tr>
         <tr><td>Jenis Kelamin</td><td>:</td><td>${document.getElementById('ckir_jk').value}</td></tr>
         <tr><td>Pekerjaan</td><td>:</td><td>${document.getElementById('ckir_pekerjaan').value || '-'}</td></tr>
         <tr><td style="vertical-align:top;">Alamat</td><td style="vertical-align:top;">:</td><td>${alamatHtml}</td></tr>
@@ -2148,6 +2191,7 @@ if (jenis === 'tugas') return `
   // --- SURAT KETERANGAN HAMIL (HITUNG OTOMATIS + CETAK 2 HALAMAN) ---
   function bukaModalTambahHamil() {
     isiDatalistPegawai();
+    isiDatalistBidan();
     document.getElementById('bnh_noSurat').value = document.getElementById('preview-no-hamil').textContent;
     document.getElementById('bnh_tglSurat').value = hariIniISO();
     new bootstrap.Modal(document.getElementById('modalTambahHamil')).show();
@@ -2186,23 +2230,44 @@ if (jenis === 'tugas') return `
     return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
-  function cetakSuratHamil2Hal() {
+ function cetakSuratHamil2Hal() {
     let noSurat = document.getElementById('bnh_noSurat').value;
-    let tglSurat = fmtTglId(document.getElementById('bnh_tglSurat').value);
-    let nama = document.getElementById('bnh_nama').value;
-    let nip = document.getElementById('bnh_nip').value;
-    let ttl = `${document.getElementById('bnh_tempatLahir').value}, ${fmtTglId(document.getElementById('bnh_tglLahir').value)}`;
-    let alamat = `${document.getElementById('bnh_alamat').value}, ${document.getElementById('bnh_kecKab').value}`;
-    let bidan = document.getElementById('bnh_bidan').value || 'Bidan Pemeriksa';
-    let ttd = document.getElementById('bnh_jenisTTD').value === 'srikandi' ? '<div style="margin:18px 0;font-weight:bold;">${ttd_pengirim}</div>' : '<div style="height:55px;"></div>';
+    let tglSuratRaw = document.getElementById('bnh_tglSurat').value || hariIniISO();
+    let tglSurat = fmtTglId(tglSuratRaw);
 
-    let w = window.open('', '_blank', 'width=850,height=950');
-    w.document.write(`<!DOCTYPE html><html><head><title>Cetak Ket. Hamil</title><style>
-      @page { size: A4 portrait; margin: 14mm 18mm 14mm 20mm; }
-      body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #000; }
-      .kop { display:flex; align-items:center; border-bottom:3px solid #000; padding-bottom:6px; margin-bottom:14px; }
-      .page-break { page-break-before: always; }
-    </style></head><body>
+    // Data Pasien / Ibu Hamil
+    let nama = document.getElementById('bnh_nama').value || '-';
+    let nip = document.getElementById('bnh_nip').value || '-';
+    let ttl = `${document.getElementById('bnh_tempatLahir').value || '-'}, ${fmtTglId(document.getElementById('bnh_tglLahir').value)}`;
+    let pekerjaan = document.getElementById('bnh_pekerjaan').value || '-';
+    let alamatBaris1 = document.getElementById('bnh_alamat').value || '-';
+    let alamatBaris2 = document.getElementById('bnh_kecKab').value || 'Kec. Haur Gading Kab. Hulu Sungai Utara';
+
+    // Data Kehamilan
+    let tglPeriksaPertama = document.getElementById('bnh_tglPertama')?.value ? fmtTglId(document.getElementById('bnh_tglPertama').value) : '-';
+    let gpa = document.getElementById('bnh_gpa').value || '-';
+    let usia = document.getElementById('bnh_usia').value || '-';
+    let obat = document.getElementById('bnh_obat').value || '-';
+    let hpl = fmtTglId(document.getElementById('bnh_hpl').value);
+    let hpht = fmtTglId(document.getElementById('bnh_hpht').value);
+    let cutiMulai = fmtTglId(document.getElementById('bnh_cutiMulai').value);
+    let cutiSelesai = fmtTglId(document.getElementById('bnh_cutiSelesai').value);
+
+    // Data Bidan Pemeriksa (ambil NIP otomatis dari dbPegawaiDetail jika ada)
+    let bidanNama = (document.getElementById('bnh_bidan').value || '').trim();
+    let pegBidan = (dbPegawaiDetail || []).find(p => String(p.nama || '').trim().toLowerCase() === bidanNama.toLowerCase());
+    let bidanNip = (document.getElementById('bnh_bidanNip')?.value || pegBidan?.nip || '-').trim();
+
+    // Data Kepala Puskesmas (dari Pengaturan)
+    let kapusNama = document.getElementById('cfg_kapusNama')?.value || 'Norlaila, SKM, M.AP';
+    let kapusNip = document.getElementById('cfg_kapusNip')?.value || '19800307 200604 2 020';
+
+    let isTTE = document.getElementById('bnh_jenisTTD')?.value === 'srikandi';
+    let ruangTTD = isTTE
+      ? `<div style="margin:22px 0 18px 0;font-weight:bold;">\${ttd_pengirim}</div>`
+      : `<div style="height:60px;"></div>`;
+
+    const kopHtml = `
       <div class="kop">
         <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-hsu.png" width="66" height="76" style="margin-right:12px;">
         <div style="flex:1;text-align:center;padding-right:20px;">
@@ -2210,52 +2275,99 @@ if (jenis === 'tugas') return `
           <div style="font-size:12.5pt;font-weight:bold;">DINAS KESEHATAN</div>
           <div style="font-size:15.5pt;font-weight:bold;">PUSKESMAS HAUR GADING</div>
           <div style="font-size:9pt;">JL. KH. M. Janawi RT. IV Desa Palimbang Sari, Kec. Haur Gading 71471</div>
+          <div style="font-size:9pt;">Telepon (0527) 6066591, Pos-el puskesmas.haurgading@gmail.com</div>
         </div>
-      </div>
-      <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-weight:bold;font-size:12.5pt;text-decoration:underline;">SURAT KETERANGAN HAMIL</div>
-        <div>Nomor : ${noSurat}</div>
-      </div>
-      <p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p>
-      <table style="width:100%;margin-left:10px;margin-bottom:12px;">
-        <tr><td style="width:180px;">Nama</td><td style="width:15px;">:</td><td><b>${nama}</b></td></tr>
-        <tr><td>NIP</td><td>:</td><td>${nip}</td></tr>
-        <tr><td>Tempat / Tgl Lahir</td><td>:</td><td>${ttl}</td></tr>
-        <tr><td>Pekerjaan</td><td>:</td><td>${document.getElementById('bnh_pekerjaan').value}</td></tr>
-        <tr><td>Alamat</td><td>:</td><td>${alamat}</td></tr>
-      </table>
-      <p style="text-align:justify;">Berdasarkan hasil pemeriksaan saat ini yang bersangkutan dalam keadaan hamil <b>${document.getElementById('bnh_gpa').value}</b> dengan usia kehamilan <b>${document.getElementById('bnh_usia').value}</b>. Hari Perkiraan Lahir (HPL): <b>${fmtTglId(document.getElementById('bnh_hpl').value)}</b>.</p>
-      <p style="text-align:justify;">Diberikan rekomendasi cuti bersalin terhitung mulai tanggal <b>${fmtTglId(document.getElementById('bnh_cutiMulai').value)}</b> sampai dengan tanggal <b>${fmtTglId(document.getElementById('bnh_cutiSelesai').value)}</b>.</p>
-      <div style="margin-top:24px;display:flex;justify-content:flex-end;">
-        <div style="width:270px;">
+      </div>`;
+
+    const ttdHtml = `
+      <div style="margin-top:34px;display:flex;justify-content:space-between;align-items:flex-start;page-break-inside:avoid;">
+        <div style="width:46%;">
+          <div>&nbsp;</div>
+          <div>Mengetahui</div>
+          <div>Kepala Puskesmas Haur Gading</div>
+          <div>Kecamatan Haur Gading</div>
+          ${ruangTTD}
+          <div style="font-weight:bold;text-decoration:underline;">${kapusNama}</div>
+          <div>NIP. ${kapusNip}</div>
+        </div>
+        <div style="width:46%;padding-left:20px;">
           <div>Haur Gading, ${tglSurat}</div>
-          <div>Bidan Pemeriksa,</div>
-          ${ttd}
-          <div style="font-weight:bold;text-decoration:underline;">${bidan}</div>
+          <div>&nbsp;</div>
+          <div>Bidan Puskesmas</div>
+          <div>Kecamatan Haur Gading</div>
+          <div style="height:60px;"></div>
+          <div style="font-weight:bold;text-decoration:underline;">${bidanNama || 'Bidan Pemeriksa'}</div>
+          <div>NIP. ${bidanNip}</div>
         </div>
+      </div>`;
+
+    let w = window.open('', '_blank', 'width=850,height=950');
+    w.document.write(`<!DOCTYPE html><html><head><title>Cetak Surat Keterangan Hamil</title><style>
+      @page { size: A4 portrait; margin: 14mm 18mm 14mm 20mm; }
+      body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.45; color: #000; margin: 0; }
+      .kop { display:flex; align-items:center; border-bottom:3px solid #000; padding-bottom:6px; margin-bottom:16px; font-family: Arial, sans-serif; }
+      table.bio { width:100%; border-collapse:collapse; margin:4px 0 12px 24px; }
+      table.bio td { padding:1px 0; vertical-align:top; }
+      .page-break { page-break-before: always; }
+    </style></head><body>
+
+      <!-- HALAMAN 1 -->
+      ${kopHtml}
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-weight:bold;font-size:13pt;text-decoration:underline;">SURAT KETERANGAN HAMIL</div>
+        <div>No. ${noSurat}</div>
       </div>
 
-      <div class="page-break"></div>
-      <div style="text-align:center;margin-bottom:14px;">
-        <div style="font-weight:bold;font-size:12.5pt;text-decoration:underline;">LAPORAN RIWAYAT KEHAMILAN</div>
-        <div>Nomor : ${noSurat}</div>
-      </div>
-      <table style="width:100%;border-collapse:collapse;" border="1" cellpadding="6">
-        <tr><td style="width:220px;">Nama Ibu Hamil</td><td><b>${nama}</b></td></tr>
-        <tr><td>HPHT</td><td>${fmtTglId(document.getElementById('bnh_hpht').value)}</td></tr>
-        <tr><td>HPL (Perkiraan Persalinan)</td><td>${fmtTglId(document.getElementById('bnh_hpl').value)}</td></tr>
-        <tr><td>Riwayat Kehamilan</td><td>${document.getElementById('bnh_gpa').value}</td></tr>
-        <tr><td>Usia Kehamilan Saat Diperiksa</td><td>${document.getElementById('bnh_usia').value}</td></tr>
-        <tr><td>Pengobatan / Suplemen</td><td>${document.getElementById('bnh_obat').value}</td></tr>
+      <p style="margin:0 0 4px 0;">Yang bertanda tangan dibawah ini :</p>
+      <table class="bio">
+        <tr><td style="width:175px;">Nama</td><td style="width:12px;">:</td><td>${bidanNama || '-'}</td></tr>
+        <tr><td>NIP</td><td>:</td><td>${bidanNip}</td></tr>
+        <tr><td>Jabatan</td><td>:</td><td>Bidan Puskesmas Haur Gading</td></tr>
       </table>
-      <div style="margin-top:30px;display:flex;justify-content:flex-end;">
-        <div style="width:270px;">
-          <div>Haur Gading, ${tglSurat}</div>
-          <div>Bidan Pemeriksa,</div>
-          ${ttd}
-          <div style="font-weight:bold;text-decoration:underline;">${bidan}</div>
-        </div>
-      </div>
+
+      <p style="margin:10px 0 4px 0;">Dengan ini menerangkan bahwa telah melakukan pemeriksaan atas :</p>
+      <table class="bio">
+        <tr><td style="width:175px;">Nama</td><td style="width:12px;">:</td><td>${nama}</td></tr>
+        <tr><td>NIP</td><td>:</td><td>${nip}</td></tr>
+        <tr><td>Tempat/tanggal Lahir</td><td>:</td><td>${ttl}</td></tr>
+        <tr><td>Pekerjaan</td><td>:</td><td>${pekerjaan}</td></tr>
+        <tr><td style="vertical-align:top;">Alamat</td><td style="vertical-align:top;">:</td><td>${alamatBaris1}<br>${alamatBaris2}</td></tr>
+      </table>
+
+      <p style="text-align:justify;margin:16px 0 12px 0;">Telah diperiksa pada tanggal <b>${tglSurat}</b> dengan hasil umur kehamilan <b>${usia}</b>.</p>
+
+      <p style="margin:10px 0 2px 0;">Dengan Catatan :</p>
+      <p style="text-align:justify;margin:0 0 14px 0;">Apabila Yang tersebut di atas adalah Aparatur Sipil Negara Berhak Mendapat Cuti Bersalin, dan dapat diberikan cuti Bersalin mulai tanggal <b>${cutiMulai}</b> s/d <b>${cutiSelesai}</b>.</p>
+
+      <p style="text-align:justify;margin:0 0 18px 0;">Demikian surat keterangan kehamilan ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>
+
+      ${ttdHtml}
+
+      <!-- HALAMAN 2 -->
+      <div class="page-break"></div>
+      ${kopHtml}
+
+      <div style="font-weight:bold;font-size:12pt;margin:12px 0 10px 0;">Laporan Riwayat Kehamilan</div>
+      <table class="bio" style="margin-left:24px;margin-bottom:20px;">
+        <tr><td style="width:205px;">Nama</td><td style="width:12px;">:</td><td>${nama}</td></tr>
+        <tr><td>NIP</td><td>:</td><td>${nip}</td></tr>
+        <tr><td>Tempat/tanggal Lahir</td><td>:</td><td>${ttl}</td></tr>
+        <tr><td>Pekerjaan</td><td>:</td><td>${pekerjaan}</td></tr>
+        <tr><td style="vertical-align:top;">Alamat</td><td style="vertical-align:top;">:</td><td>${alamatBaris1}<br>${alamatBaris2}</td></tr>
+      </table>
+
+      <div style="font-weight:bold;font-size:12pt;margin:16px 0 10px 0;">Riwayat Kehamilan</div>
+      <table class="bio" style="margin-left:24px;margin-bottom:24px;">
+        <tr><td style="width:235px;">Tanggal pemeriksaan pertama kali</td><td style="width:12px;">:</td><td>${tglPeriksaPertama}</td></tr>
+        <tr><td>Riwayat tingkat kehamilan</td><td>:</td><td>${gpa}</td></tr>
+        <tr><td>Usia Kehamilan Sekarang</td><td>:</td><td>${usia}</td></tr>
+        <tr><td>Pengobatan</td><td>:</td><td>${obat}</td></tr>
+        <tr><td>Tanggal perkiraan persalinan</td><td>:</td><td>${hpl}</td></tr>
+        <tr><td>Hari pertama haid terakhir</td><td>:</td><td>${hpht}</td></tr>
+      </table>
+
+      ${ttdHtml}
+
       <script>window.onload=function(){setTimeout(()=>window.print(),400);};<\/script>
     </body></html>`);
     w.document.close();
@@ -2505,6 +2617,60 @@ function filterDropdownKlasifikasi(keyword) {
     }
     return '-';
   }
+function isiDatalistBidan() {
+    let dl = document.getElementById('listBidanDatalist');
+    if (!dl) return;
+    // Ambil pegawai yang jabatannya mengandung kata "bidan"
+    let bidanList = (dbPegawaiDetail || []).filter(p =>
+      String(p.jabatan || '').toLowerCase().includes('bidan')
+    );
+    // Jika tidak ada yang tertulis "bidan" di kolom jabatan, tampilkan semua pegawai
+    let sumber = bidanList.length > 0 ? bidanList : (dbPegawaiDetail || []);
+    dl.innerHTML = sumber.map(p => `<option value="${p.nama}">`).join('');
+  }
+function filterDropdownBidan(keyword) {
+    let box = document.getElementById('bnh_bidanDropdown');
+    if (!box) return;
+    let q = String(keyword || '').toLowerCase().trim();
+
+    // Utamakan pegawai yang jabatannya mengandung kata "bidan"
+    let bidanOnly = (dbPegawaiDetail || []).filter(p =>
+      String(p.jabatan || '').toLowerCase().includes('bidan')
+    );
+    let sumber = bidanOnly.length > 0 ? bidanOnly : (dbPegawaiDetail || []);
+
+    let hasil = sumber.filter(p => {
+      if (!q) return true;
+      return String(p.nama || '').toLowerCase().includes(q);
+    }).slice(0, 20);
+
+    if (hasil.length === 0) {
+      box.innerHTML = `<div class="list-group-item text-muted small py-2">Nama bidan tidak ditemukan.</div>`;
+    } else {
+      box.innerHTML = hasil.map(p => `
+        <button type="button" class="list-group-item list-group-item-action py-1 px-2 small"
+                onclick="pilihBidanHamil('${String(p.nama || '').replace(/'/g, "\\'")}')">
+          <div class="fw-semibold text-dark">${p.nama}</div>
+          <div class="text-muted" style="font-size:0.72rem;">NIP. ${p.nip || '-'}</div>
+        </button>
+      `).join('');
+    }
+    box.style.display = 'block';
+  }
+
+  function pilihBidanHamil(nama) {
+    document.getElementById('bnh_bidan').value = nama;
+    document.getElementById('bnh_bidanDropdown').style.display = 'none';
+  }
+
+  // Tutup dropdown bidan saat klik di luar kotak
+  document.addEventListener('click', function(e) {
+    let input = document.getElementById('bnh_bidan');
+    let box = document.getElementById('bnh_bidanDropdown');
+    if (box && input && !input.contains(e.target) && !box.contains(e.target)) {
+      box.style.display = 'none';
+    }
+  });
 </script>
 </body>
 </html>
