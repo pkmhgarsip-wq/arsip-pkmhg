@@ -161,10 +161,70 @@
       body { flex-direction: column; }
       .main-content { margin-left: 0; max-width: 100%; padding: 14px; }
     }
+   /* ===== MENU BUKA-TUTUP KHUSUS HP ===== */
+.mobile-topbar {
+  display: none;
+  background: #0f7648;
+  color: #fff;
+  padding: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1045;
+}
+.sidebar-overlay.show { display: block; }
+
+@media (max-width: 991.98px) {
+  .mobile-topbar { display: flex; }
+  .sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    height: 100vh !important;
+    width: 260px !important;
+    z-index: 1050;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    overflow-y: auto;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 18px rgba(0,0,0,0.25);
+  }
+  .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 14px !important;
+  }
+}
   </style>
 </head>
 <body>
-
+<!-- TOPBAR KHUSUS HP -->
+<div class="mobile-topbar">
+  <div class="d-flex align-items-center gap-2">
+    <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-puskesmas.png"
+         alt="Logo Puskesmas" width="32" height="32"
+         style="background:#fff; border-radius:6px; padding:2px; object-fit:contain;">
+    <div class="lh-sm">
+      <div class="fw-bold" style="font-size:0.95rem;">SI-SURAT TU</div>
+      <div style="font-size:0.68rem; opacity:0.85;">PKM Haur Gading</div>
+    </div>
+  </div>
+  <button type="button" class="btn btn-sm btn-light text-success fw-bold px-2 py-1" onclick="toggleSidebarHP()">
+    <i class="bi bi-list fs-5 lh-1"></i>
+  </button>
+</div>
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="tutupSidebarHP()"></div>
 <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-brand d-flex align-items-center gap-2">
@@ -1192,7 +1252,7 @@
         '<tr><td colspan="6" class="text-center text-danger py-4">Gagal terhubung ke Google Apps Script. Cek koneksi internet atau URL Web App di menu Pengaturan.</td></tr>';
     }
   }
-
+tutupSidebarHP();
   function renderSemuaTabel() {
     let kirCatin = dbSuratKIR.filter(i => String(i.data[6] || '').toLowerCase().includes('nikah') || String(i.data[6] || '').toLowerCase().includes('catin'));
     let ketHamil = dbSuratKeluar.filter(i => String(i.data[3] || '').toLowerCase().includes('hamil'));
@@ -1384,7 +1444,7 @@ function isiDatalistPegawai() {
       perihal: document.getElementById('sm_perihal').value
     }, fileObj);
     btn.disabled = false; btn.textContent = 'Simpan Surat Masuk';
-    alert(res.message || 'Tersimpan!');
+    tampilNotif(res.message || 'Tersimpan!');
     bootstrap.Modal.getInstance(document.getElementById('modalTambahMasuk')).hide();
     muatDataDariSheets();
   }
@@ -1417,7 +1477,7 @@ function isiDatalistPegawai() {
       perihal: document.getElementById('sk_perihal').value
     }, fileObj);
     btn.disabled = false; btn.textContent = 'Simpan Surat';
-    alert(res.message || 'Tersimpan!');
+    tampilNotif(res.message || 'Tersimpan!');
     bootstrap.Modal.getInstance(document.getElementById('modalTambahKeluar')).hide();
     muatDataDariSheets();
   }
@@ -1451,7 +1511,7 @@ function isiDatalistPegawai() {
       keperluan: document.getElementById('kir_keperluan').value
     });
     btn.disabled = false; btn.textContent = 'Simpan Surat KIR';
-    alert(res.message || 'Tersimpan!');
+    tampilNotif(res.message || 'Tersimpan!');
     bootstrap.Modal.getInstance(document.getElementById('modalTambahKIR')).hide();
     muatDataDariSheets();
   }
@@ -1829,7 +1889,7 @@ if (jenis === 'tugas') return `
     });
 
     if (filtered.length === 0) {
-      return alert('Tidak ada data surat pada bulan yang dipilih untuk dicetak.');
+      return tampilNotif('Tidak ada data surat pada bulan yang dipilih untuk dicetak.');
     }
 
     let periodeText = selBulan === 'all' ? 'Semua Bulan' : formatLabelBulan(selBulan);
@@ -1895,13 +1955,13 @@ if (jenis === 'tugas') return `
     localStorage.setItem('pkmhg_kapusNama', document.getElementById('cfg_kapusNama').value.trim());
     localStorage.setItem('pkmhg_kapusPangkat', document.getElementById('cfg_kapusPangkat').value.trim());
     localStorage.setItem('pkmhg_kapusNip', document.getElementById('cfg_kapusNip').value.trim());
-    alert('Pengaturan tersimpan! Memuat ulang data...');
+    tampilNotif('Pengaturan tersimpan! Memuat ulang data...');
     muatDataDariSheets();
   }
 
   function eksporCSV(jenis) {
     let list = jenis === 'masuk' ? dbSuratMasuk : jenis === 'keluar' ? dbSuratKeluar : jenis === 'kir' ? dbSuratKIR : dbSuratTugas;
-    if (!list || list.length === 0) return alert('Tidak ada data untuk diekspor.');
+    if (!list || list.length === 0) return tampilNotif('Tidak ada data untuk diekspor.');
     let csv = list.map(item => (item.data || []).map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     let a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -1951,7 +2011,7 @@ if (jenis === 'tugas') return `
       pakaiSPD: document.getElementById('st_pakaiSPD').checked
     }, fileObj);
     btn.disabled = false; btn.textContent = 'Simpan ke Sheets';
-    alert(res.message || 'Surat Tugas berhasil disimpan!');
+    tampilNotif(res.message || 'Surat Tugas berhasil disimpan!');
     bootstrap.Modal.getInstance(document.getElementById('modalTambahTugas')).hide();
     muatDataDariSheets();
   }
@@ -2197,37 +2257,60 @@ if (jenis === 'tugas') return `
     new bootstrap.Modal(document.getElementById('modalTambahHamil')).show();
   }
 
-  function hitungOtomatisKehamilan() {
-    let hphtVal = document.getElementById('bnh_hpht').value;
-    let tglSuratVal = document.getElementById('bnh_tglSurat').value || hariIniISO();
+function hitungOtomatisKehamilan() {
+    let hphtVal = document.getElementById('bnh_hpht')?.value;
+    let tglSuratVal = document.getElementById('bnh_tglSurat')?.value || hariIniISO();
     if (!hphtVal) return;
 
-    let hpht = new Date(hphtVal);
-    let tglSurat = new Date(tglSuratVal);
+    let hpht = new Date(hphtVal + 'T00:00:00');
+    let tglSurat = new Date(tglSuratVal + 'T00:00:00');
 
+    // 1. Hitung HPL otomatis (HPHT + 280 hari)
     let hpl = new Date(hpht);
     hpl.setDate(hpl.getDate() + 280);
-    document.getElementById('bnh_hpl').value = hpl.toISOString().split('T')[0];
+    document.getElementById('bnh_hpl').value = toISO(hpl);
 
-    let selisihHari = Math.floor((tglSurat - hpht) / (1000 * 60 * 60 * 24));
-    if (selisihHari >= 0) {
-      let minggu = Math.floor(selisihHari / 7);
-      document.getElementById('bnh_usia').value = minggu + ' Minggu';
+    // 2. Hitung Usia Kehamilan (selisih Tanggal Surat - HPHT)
+    let diffHari = Math.floor((tglSurat - hpht) / (1000 * 60 * 60 * 24));
+    if (diffHari >= 0) {
+      let minggu = Math.floor(diffHari / 7);
+      document.getElementById('bnh_usia').value = `${minggu} Minggu`;
+    } else {
+      document.getElementById('bnh_usia').value = '';
     }
-  }
 
-  function hitungSelesaiCutiOtomatis() {
-    let mulaiVal = document.getElementById('bnh_cutiMulai').value;
+    // 3. Isi otomatis Mulai Cuti (jika belum diisi manual: HPL - 14 hari)
+    let cutiMulaiEl = document.getElementById('bnh_cutiMulai');
+    if (cutiMulaiEl && !cutiMulaiEl.value) {
+      let mulai = new Date(hpl);
+      mulai.setDate(mulai.getDate() - 14);
+      cutiMulaiEl.value = toISO(mulai);
+    }
+
+    // 4. Hitung Selesai Cuti (+3 bulan)
+    hitungSelesaiCutiOtomatis();
+  }
+function fmtTglId(val) {
+    let s = String(val || '').trim();
+    if (!s) return '-';
+    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (m) {
+      let namaBln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      let thn = m[1];
+      let bln = parseInt(m[2], 10) - 1;
+      let tgl = parseInt(m[3], 10);
+      if (bln >= 0 && bln < 12) return `${tgl} ${namaBln[bln]} ${thn}`;
+    }
+    return s;
+  }
+function hitungSelesaiCutiOtomatis() {
+    let mulaiVal = document.getElementById('bnh_cutiMulai')?.value;
     if (!mulaiVal) return;
-    let d = new Date(mulaiVal);
-    d.setMonth(d.getMonth() + 3);
-    d.setDate(d.getDate() - 1);
-    document.getElementById('bnh_cutiSelesai').value = d.toISOString().split('T')[0];
-  }
 
-  function fmtTglId(iso) {
-    if (!iso) return '-';
-    return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    let mulai = new Date(mulaiVal + 'T00:00:00');
+    let selesai = new Date(mulai);
+    selesai.setMonth(selesai.getMonth() + 3);
+    document.getElementById('bnh_cutiSelesai').value = toISO(selesai);
   }
 
  function cetakSuratHamil2Hal() {
@@ -2671,6 +2754,39 @@ function filterDropdownBidan(keyword) {
       box.style.display = 'none';
     }
   });
+function toggleSidebarHP() {
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.getElementById('sidebarOverlay')?.classList.toggle('show');
+  }
+
+  function tutupSidebarHP() {
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.getElementById('sidebarOverlay')?.classList.remove('show');
+  }
+function tampilNotif(pesan, warna = 'success') {
+    let toastEl = document.getElementById('appToast');
+    let textEl = document.getElementById('appToastText');
+    if (!toastEl || !textEl) return;
+
+    toastEl.className = `toast align-items-center text-white bg-${warna} border-0 shadow`;
+    textEl.textContent = pesan;
+    new bootstrap.Toast(toastEl, { delay: 2500 }).show();
+  }
+function toISO(d) {
+    let yyyy = d.getFullYear();
+    let mm = String(d.getMonth() + 1).padStart(2, '0');
+    let dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
 </script>
+<!-- NOTIFIKASI TOAST (PENGGANTI ALERT) -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2000;">
+  <div id="appToast" class="toast align-items-center text-white bg-success border-0 shadow" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="appToastText">Berhasil disimpan!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
