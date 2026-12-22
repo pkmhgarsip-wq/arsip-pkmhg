@@ -781,133 +781,88 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL CETAK SURAT KETERANGAN LUPA ABSEN ==================== -->
-  <div class="modal fade" id="modalCetakLupaAbsen" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content border-0 shadow">
-        <div class="modal-header text-white py-3" style="background:#128047;">
-          <h5 class="modal-title fw-bold mb-0"><i class="bi bi-file-earmark-text me-2"></i>Buat &amp; Cetak Surat Keterangan</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body small">
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-bold mb-1">Template Naskah</label>
-              <select id="la_template" class="form-select">
-                <option value="lupa_absen">Surat Keterangan (Lupa Absen SIKON / Kegiatan)</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold mb-1">Nomor Surat</label>
-              <input type="text" id="la_noSurat" class="form-control fw-bold bg-light">
-            </div>
-          </div>
-          <div class="row g-3 mb-3">
-	<div class="col-md-6">
-  	<label class="form-label fw-bold mb-1">Pilih / Ketik Pegawai yang Diterangkan</label>
-  	<input type="text" id="la_pilihPegawai" class="form-control" list="listPegawaiDatalist" placeholder="Ketik nama pegawai..." 	oninput="pilihPegawaiInputLA()">
-  	<input type="hidden" id="la_nama">
-  	<input type="hidden" id="la_nip">
-  	<input type="hidden" id="la_pangkat">
-  	<input type="hidden" id="la_jabatan">
-	</div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold mb-1">Tanggal Ditetapkan Surat</label>
-              <input type="date" id="la_tglSurat" class="form-control">
-            </div>
-          </div>
-          <div class="border rounded-3 p-3 mb-3 bg-light">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-bold mb-1">Tanggal Tidak Absen SIKON</label>
-                <input type="date" id="la_tglTidakAbsen" class="form-control" oninput="updateParagrafLA()">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-bold mb-1">Kegiatan pada Hari Tersebut</label>
-                <input type="text" id="la_kegiatan" class="form-control" value="Pelayanan di wilayah kerja Puskesmas Haur Gading Kecamatan Haur Gading" oninput="updateParagrafLA()">
-              </div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label fw-bold mb-1">Isi Paragraf Keterangan <span class="text-muted fw-normal">(Dapat diedit langsung)</span></label>
-            <textarea id="la_paragraf" class="form-control" rows="4"></textarea>
-          </div>
-          <div class="border rounded-3 p-3 bg-light">
-            <label class="form-label fw-bold mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
-            <select id="la_jenisTTD" class="form-select fw-bold">
-              <option value="srikandi">TTE SRIKANDI (Otomatis isi ${ttd_pengirim} siap upload)</option>
-              <option value="basah">Tanda Tangan Basah</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer py-2">
-          <button type="button" class="btn btn-secondary fw-semibold" data-bs-dismiss="modal">Tutup</button>
-          <button type="button" class="btn text-white fw-bold px-3" style="background:#128047;" onclick="prosesCetakLupaAbsen()"><i class="bi bi-printer-fill me-1"></i>Cetak / Simpan PDF Surat</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <!-- ==================== MODAL CETAK DAFTAR PENGANTAR RESET SIPP ==================== -->
-<div class="modal fade" id="modalCetakResetSipp" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header text-white py-2" style="background:#0f7648;">
-        <h6 class="modal-title fw-bold"><i class="bi bi-phone-flip me-2"></i>Cetak Daftar Pengantar — Reset SIPP</h6>
+ <!-- ==================== MODAL CETAK SURAT KETERANGAN (LUPA ABSEN & RESET SIPP) ==================== -->
+<div class="modal fade" id="modalCetakLupaAbsen" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header text-white py-3" style="background:#128047;">
+        <h5 class="modal-title fw-bold mb-0"><i class="bi bi-file-earmark-text me-2"></i>Buat &amp; Cetak Surat Keterangan</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body small">
-        <div class="row g-2 mb-2">
-          <div class="col-md-7">
-            <label class="form-label fw-bold mb-0">Nomor Surat</label>
-            <input type="text" id="sipp_noSurat" class="form-control form-control-sm bg-light fw-bold">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold mb-1">Template Naskah</label>
+            <select id="la_template" class="form-select fw-bold" onchange="ubahTemplateSuratKeluar()">
+              <option value="lupa_absen">Surat Keterangan (Lupa Absen SIKON / Kegiatan)</option>
+              <option value="reset_sipp">Daftar Pengantar (Permohonan Reset Aplikasi SIPP)</option>
+            </select>
           </div>
-          <div class="col-md-5">
-            <label class="form-label fw-bold mb-0">Tanggal Surat</label>
-            <input type="date" id="sipp_tglSurat" class="form-control form-control-sm">
+          <div class="col-md-6">
+            <label class="form-label fw-bold mb-1">Nomor Surat</label>
+            <input type="text" id="la_noSurat" class="form-control fw-bold bg-light">
           </div>
         </div>
-        <div class="mb-2">
-          <label class="form-label fw-bold mb-0">Tujuan Surat</label>
-          <input type="text" id="sipp_tujuan" class="form-control form-control-sm" value="Kepala Dinas Komunikasi dan Informatika Kab. HSU">
-        </div>
-        <div class="p-2 bg-light border rounded mb-2">
-          <div class="mb-2">
-            <label class="form-label fw-bold mb-0">Nama Pegawai</label>
-            <input type="text" id="sipp_nama" class="form-control form-control-sm" list="listPegawaiDatalist" placeholder="Ketik / pilih nama pegawai" oninput="isiOtomatisPegawaiSipp()">
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold mb-1">Pilih / Ketik Pegawai yang Diterangkan</label>
+            <input type="text" id="la_pilihPegawai" class="form-control" list="listPegawaiDatalist" placeholder="Ketik nama pegawai..." oninput="pilihPegawaiInputLA()">
+            <input type="hidden" id="la_nama">
+            <input type="hidden" id="la_nip">
+            <input type="hidden" id="la_pangkat">
+            <input type="hidden" id="la_jabatan">
           </div>
-          <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label fw-bold mb-1">Tanggal Ditetapkan Surat</label>
+            <input type="date" id="la_tglSurat" class="form-control">
+          </div>
+        </div>
+
+        <!-- FIELD KHUSUS: LUPA ABSEN -->
+        <div id="box_field_lupa_absen" class="border rounded-3 p-3 mb-3 bg-light">
+          <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label mb-0">NIP</label>
-              <input type="text" id="sipp_nip" class="form-control form-control-sm" placeholder="Otomatis dari Data Pegawai">
+              <label class="form-label fw-bold mb-1">Tanggal Tidak Absen SIKON</label>
+              <input type="date" id="la_tglTidakAbsen" class="form-control" oninput="updateParagrafLA()">
             </div>
             <div class="col-md-6">
-              <label class="form-label mb-0">Keterangan (KET)</label>
-              <input type="text" id="sipp_ket" class="form-control form-control-sm" value="Ganti HP">
-            </div>
-            <div class="col-12">
-              <label class="form-label mb-0">Jabatan</label>
-              <input type="text" id="sipp_jabatan" class="form-control form-control-sm" placeholder="Otomatis dari Data Pegawai">
+              <label class="form-label fw-bold mb-1">Kegiatan pada Hari Tersebut</label>
+              <input type="text" id="la_kegiatan" class="form-control" value="Pelayanan di wilayah kerja Puskesmas Haur Gading Kecamatan Haur Gading" oninput="updateParagrafLA()">
             </div>
           </div>
         </div>
-        <div class="mb-2">
-          <label class="form-label mb-0">Alasan di Isi Surat</label>
-          <textarea id="sipp_alasan" class="form-control form-control-sm" rows="2">akan melakukan pergantian Handphone</textarea>
+
+        <!-- FIELD KHUSUS: DAFTAR PENGANTAR RESET SIPP -->
+        <div id="box_field_reset_sipp" class="border rounded-3 p-3 mb-3 bg-light" style="display:none;">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-bold mb-1">Tujuan Surat</label>
+              <input type="text" id="la_tujuanSipp" class="form-control" value="Kepala Dinas Komunikasi dan Informatika Kab. HSU">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold mb-1">Keterangan (KET)</label>
+              <input type="text" id="la_ketSipp" class="form-control" value="Ganti HP">
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="form-label mb-0 fw-bold">Format TTD Kapus</label>
-          <select id="sipp_jenisTTD" class="form-select form-select-sm fw-bold">
-            <option value="srikandi">TTE SRIKANDI (${ttd_pengirim})</option>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold mb-1">Isi Paragraf Keterangan <span class="text-muted fw-normal">(Dapat diedit langsung)</span></label>
+          <textarea id="la_paragraf" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="border rounded-3 p-3 bg-light">
+          <label class="form-label fw-bold mb-1"><i class="bi bi-qr-code me-1 text-primary"></i>Format Tanda Tangan Kepala Puskesmas</label>
+          <select id="la_jenisTTD" class="form-select fw-bold">
+            <option value="srikandi">TTE SRIKANDI (Otomatis isi ${ttd_pengirim} siap upload)</option>
             <option value="basah">Tanda Tangan Basah</option>
           </select>
         </div>
       </div>
       <div class="modal-footer py-2">
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
-        <button type="button" class="btn text-white btn-sm fw-bold" style="background:#0f7648;" onclick="prosesCetakResetSipp()">
-          <i class="bi bi-printer-fill me-1"></i>Cetak PDF
-        </button>
+        <button type="button" class="btn btn-secondary fw-semibold" data-bs-dismiss="modal">Tutup</button>
+        <button type="button" class="btn text-white fw-bold px-3" style="background:#128047;" onclick="prosesCetakLupaAbsen()"><i class="bi bi-printer-fill me-1"></i>Cetak / Simpan PDF Surat</button>
       </div>
     </div>
   </div>
@@ -1844,17 +1799,14 @@ if (jenis === 'keluar') return `
         <td>${r[2] || '-'}</td>
         <td>${r[3] || '-'}</td>
         <td>${buatTombolFile(r[4])}</td>
-        <td class="text-nowrap">
+	<td class="text-nowrap">
           <div class="btn-group btn-group-sm">
-            <button type="button" class="btn text-white fw-semibold dropdown-toggle" style="background:#0f7648;" data-bs-toggle="dropdown">
+            <button type="button" class="btn text-white fw-semibold" style="background:#0f7648;" onclick="bukaModalCetakLupaAbsen(${origIdx})">
               <i class="bi bi-file-earmark-text me-1"></i>Buat Surat
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
-              <li><a class="dropdown-item" href="#" onclick="bukaModalCetakLupaAbsen(${origIdx}); return false;"><i class="bi bi-calendar-x me-2 text-success"></i>Surat Lupa Absen</a></li>
-              <li><a class="dropdown-item" href="#" onclick="bukaModalCetakResetSipp(${origIdx}); return false;"><i class="bi bi-phone-flip me-2 text-primary"></i>Daftar Pengantar Reset SIPP</a></li>
-            </ul>
             <button class="btn btn-warning fw-semibold" onclick="editSuratKeluar(${origIdx})">Edit</button>
           </div>
+        </td>
         </td>
       </tr>`;
 
@@ -2131,6 +2083,10 @@ if (jenis === 'tugas') return `
   }
 
   function prosesCetakLupaAbsen() {
+	if ((document.getElementById('la_template')?.value || 'lupa_absen') === 'reset_sipp') {
+      cetakResetSippDariModal();
+      return;
+    }
     let noSurat = document.getElementById('la_noSurat').value;
     let tglSurat = document.getElementById('la_tglSurat').value || hariIniISO();
     let tglIndo = new Date(tglSurat + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -2207,7 +2163,107 @@ if (jenis === 'tugas') return `
     </body></html>`);
     w.document.close();
   }
-  
+function cetakResetSippDariModal() {
+    let noSurat = document.getElementById('la_noSurat')?.value || '-';
+    let tglSuratRaw = document.getElementById('la_tglSurat')?.value || hariIniISO();
+    let tglSurat = fmtTglId(tglSuratRaw);
+
+    let nama = (document.getElementById('la_nama')?.value || document.getElementById('la_pilihPegawai')?.value || '').trim();
+    let peg = (dbPegawaiDetail || []).find(p => String(p.nama || '').trim().toLowerCase() === nama.toLowerCase());
+    let nip = (document.getElementById('la_nip')?.value || peg?.nip || '-').trim();
+    let jabatan = (document.getElementById('la_jabatan')?.value || peg?.jabatan || '-').trim();
+
+    let tujuan = document.getElementById('la_tujuanSipp')?.value || 'Kepala Dinas Komunikasi dan Informatika Kab. HSU';
+    let ket = document.getElementById('la_ketSipp')?.value || 'Ganti HP';
+    let paragraf = (document.getElementById('la_paragraf')?.value || '').trim();
+
+    let kapusNama = document.getElementById('cfg_kapusNama')?.value || 'Norlaila, SKM, M.AP';
+    let kapusPangkat = document.getElementById('cfg_kapusPangkat')?.value || 'Penata Tk. I / III d';
+    let kapusNip = document.getElementById('cfg_kapusNip')?.value || '19800307 200604 2 020';
+
+    let jenisTtd = document.getElementById('la_jenisTTD')?.value || 'srikandi';
+    let blokTtd = (jenisTtd === 'srikandi')
+      ? `<div style="color:#0000cc;font-style:italic;font-weight:bold;font-size:10.5pt;">Ditandatangani secara elektronik oleh:</div>
+         <div style="font-weight:bold;">Kepala Puskesmas Haur Gading</div>
+         <div style="font-weight:bold;">Kabupaten Hulu Sungai Utara,</div>
+         <div style="margin:36px 0 36px 26px;font-weight:bold;">\${ttd_pengirim}</div>`
+      : `<div style="font-weight:bold;">Kepala Puskesmas Haur Gading</div>
+         <div style="font-weight:bold;">Kabupaten Hulu Sungai Utara,</div>
+         <div style="height:75px;"></div>`;
+
+    let w = window.open('', '_blank', 'width=850,height=950');
+    w.document.write(`<!DOCTYPE html><html><head><title>Cetak Daftar Pengantar Reset SIPP</title><style>
+      @page { size: A4 portrait; margin: 14mm 18mm 14mm 20mm; }
+      body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #000; margin: 0; }
+      .kop { display:flex; align-items:center; border-bottom:4px double #000; padding-bottom:6px; margin-bottom:18px; }
+      table.pengantar { width:100%; border-collapse:collapse; margin:12px 0 18px 0; font-size:10.5pt; }
+      table.pengantar th, table.pengantar td { border:1px solid #000; padding:6px 8px; vertical-align:middle; }
+      table.pengantar th { text-align:center; font-weight:normal; }
+    </style></head><body>
+      <div class="kop">
+        <img src="https://pkmhgarsip-wq.github.io/arsip-pkmhg/logo-hsu.png" width="66" height="76" style="margin-right:12px;">
+        <div style="flex:1;text-align:center;padding-right:20px;">
+          <div style="font-size:13pt;">PEMERINTAH KABUPATEN HULU SUNGAI UTARA</div>
+          <div style="font-size:12.5pt;">DINAS KESEHATAN</div>
+          <div style="font-size:15.5pt;font-weight:bold;">PUSKESMAS HAUR GADING</div>
+          <div style="font-size:8pt;">Alamat: Jalan KH. M. Janawi RT. IV Desa Palimbang Sari Telp. (0527) 6066591 Haur Gading Kabupaten Hulu Sungai Utara</div>
+          <div style="font-size:8pt;">Email : <span style="color:#0000cc;text-decoration:underline;">puskesmas.haurgading@hsu.go.id</span> <span style="color:#0000cc;text-decoration:underline;">Kode Pos 71471</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
+        <div style="width:280px;">
+          <div style="margin-bottom:14px;">Amuntai, ${tglSurat}</div>
+          <div>Kepada Yth,</div>
+          <div>${tujuan}</div>
+          <div style="margin-top:10px;">di &ndash;&nbsp;&nbsp;&nbsp;&nbsp;Amuntai</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="text-decoration:underline;font-size:11.5pt;">DAFTAR PENGANTAR</div>
+        <div>Nomor : ${noSurat}</div>
+      </div>
+
+      <table class="pengantar">
+        <thead>
+          <tr>
+            <th style="width:42px;">NO</th>
+            <th>NAMA</th>
+            <th style="width:165px;">NIP</th>
+            <th style="width:155px;">JABATAN</th>
+            <th style="width:90px;">KET</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:center;">1.</td>
+            <td style="text-align:center;">${nama || '-'}</td>
+            <td style="text-align:center;">${nip}</td>
+            <td style="text-align:center;">${jabatan}</td>
+            <td style="text-align:center;">${ket}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="text-indent:42px;text-align:justify;margin:14px 0 12px 0;">${paragraf}</p>
+      <p style="text-indent:42px;text-align:justify;margin:0 0 28px 0;">
+        Demikian kami beritahukan, atas bantuannya kami ucapkan terimakasih
+      </p>
+
+      <div style="display:flex;justify-content:flex-end;page-break-inside:avoid;">
+        <div style="width:310px;">
+          ${blokTtd}
+          <div style="font-weight:bold;">${kapusNama}</div>
+          <div style="font-weight:bold;">${kapusPangkat}</div>
+          <div style="font-weight:bold;">NIP. ${kapusNip}</div>
+        </div>
+      </div>
+
+      <script>window.onload=function(){setTimeout(()=>window.print(),400);};<\/script>
+    </body></html>`);
+    w.document.close();
+  }
   function bukaModalCetakResetSipp(origIdx) {
     let r = dbSuratKeluar[origIdx];
     if (!r) return;
@@ -2982,6 +3038,24 @@ function toISO(d) {
     let mm = String(d.getMonth() + 1).padStart(2, '0');
     let dd = String(d.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
+  }
+function ubahTemplateSuratKeluar() {
+    let tpl = document.getElementById('la_template')?.value || 'lupa_absen';
+    let boxLupa = document.getElementById('box_field_lupa_absen');
+    let boxSipp = document.getElementById('box_field_reset_sipp');
+    let isiEl = document.getElementById('la_paragraf');
+
+    if (tpl === 'reset_sipp') {
+      if (boxLupa) boxLupa.style.display = 'none';
+      if (boxSipp) boxSipp.style.display = 'block';
+      if (isiEl) {
+        isiEl.value = 'Bahwa pegawai yang di atas memohon untuk dilakukan reset untuk penggunaan aplikasi SIPP, hal ini dikarenakan yang bersangkutan akan melakukan pergantian Handphone.';
+      }
+    } else {
+      if (boxLupa) boxLupa.style.display = 'block';
+      if (boxSipp) boxSipp.style.display = 'none';
+      if (typeof updateParagrafLA === 'function') updateParagrafLA();
+    }
   }
 </script>
 <!-- NOTIFIKASI TOAST (PENGGANTI ALERT) -->
