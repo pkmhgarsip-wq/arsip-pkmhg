@@ -1891,7 +1891,7 @@ if (jenis === 'tugas') return `
     tbody.innerHTML = html;
   }
 
-  function cetakLaporanBulanan(jenis) {
+ function cetakLaporanBulanan(jenis) {
     const META = {
       masuk:  { judul: 'LAPORAN BULANAN SURAT MASUK', headers: ['NO', 'NO. AGENDA', 'NO. SURAT', 'TGL DITERIMA', 'PENGIRIM / ASAL', 'PERIHAL'], map: (r, i) => [i+1, r[0]||'-', r[1]||'-', r[3]||r[2]||'-', r[4]||'-', r[5]||'-'] },
       keluar: { judul: 'LAPORAN BULANAN SURAT KELUAR', headers: ['NO', 'NOMOR SURAT', 'TANGGAL', 'TUJUAN', 'PERIHAL'], map: (r, i) => [i+1, r[0]||'-', r[1]||'-', r[2]||'-', r[3]||'-'] },
@@ -1916,10 +1916,6 @@ if (jenis === 'tugas') return `
     }
 
     let periodeText = selBulan === 'all' ? 'Semua Bulan' : formatLabelBulan(selBulan);
-    let kapusNama = document.getElementById('cfg_kapusNama')?.value || 'Norlaila, SKM, M.AP';
-    let kapusPangkat = document.getElementById('cfg_kapusPangkat')?.value || 'Penata Tk. I / III d';
-    let kapusNip = document.getElementById('cfg_kapusNip')?.value || '19800307 200604 2 020';
-    let tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
     let thHtml = cfg.headers.map(h => `<th>${h}</th>`).join('');
     let trHtml = filtered.map((item, i) => {
@@ -1957,7 +1953,6 @@ if (jenis === 'tugas') return `
     </body></html>`);
     w.document.close();
   }
-
   function buatTombolFile(url) {
     if (!url || String(url).trim() === '') return '<span class="badge bg-secondary">Tanpa File</span>';
     return `<a href="${url}" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2">Lihat File</a>`;
